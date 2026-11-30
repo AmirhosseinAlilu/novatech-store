@@ -1,0 +1,52 @@
+{
+  "description": "Shared test vectors for Stripe-style HMAC-SHA256 webhook signatures",
+  "secret": "whsec_testsecret1234567890123456789012",
+  "previous_secret": "whsec_oldsecret1234567890123456789012",
+  "vectors": [
+    {
+      "name": "valid_primary_signature",
+      "timestamp": 1700000000,
+      "payload": "{\"id\":\"evt_123\",\"type\":\"order.paid\",\"version\":1}",
+      "secret_used": "whsec_testsecret1234567890123456789012",
+      "header": "t=1700000000,v1=8bb240d097bba8f8615a7155f934d08572b8e22cd21317e1cf17a189f382d2e5",
+      "current_time": 1700000100,
+      "expected_valid": true
+    },
+    {
+      "name": "valid_rotated_dual_signature",
+      "timestamp": 1700000000,
+      "payload": "{\"id\":\"evt_123\",\"type\":\"order.paid\",\"version\":1}",
+      "secret_used": "whsec_oldsecret1234567890123456789012",
+      "header": "t=1700000000,v1=8bb240d097bba8f8615a7155f934d08572b8e22cd21317e1cf17a189f382d2e5,v1=a401c319d62872347b64970e0d4289bcae84babb9f397f0d18a9b85baf7c33d2",
+      "current_time": 1700000100,
+      "expected_valid": true
+    },
+    {
+      "name": "tampered_payload",
+      "timestamp": 1700000000,
+      "payload": "{\"id\":\"evt_123\",\"type\":\"order.paid\",\"version\":1,\"tampered\":true}",
+      "secret_used": "whsec_testsecret1234567890123456789012",
+      "header": "t=1700000000,v1=8bb240d097bba8f8615a7155f934d08572b8e22cd21317e1cf17a189f382d2e5",
+      "current_time": 1700000100,
+      "expected_valid": false
+    },
+    {
+      "name": "expired_timestamp",
+      "timestamp": 1700000000,
+      "payload": "{\"id\":\"evt_123\",\"type\":\"order.paid\",\"version\":1}",
+      "secret_used": "whsec_testsecret1234567890123456789012",
+      "header": "t=1700000000,v1=8bb240d097bba8f8615a7155f934d08572b8e22cd21317e1cf17a189f382d2e5",
+      "current_time": 1700000350,
+      "expected_valid": false
+    },
+    {
+      "name": "wrong_secret",
+      "timestamp": 1700000000,
+      "payload": "{\"id\":\"evt_123\",\"type\":\"order.paid\",\"version\":1}",
+      "secret_used": "whsec_completelywrongsecret1234567890",
+      "header": "t=1700000000,v1=8bb240d097bba8f8615a7155f934d08572b8e22cd21317e1cf17a189f382d2e5",
+      "current_time": 1700000100,
+      "expected_valid": false
+    }
+  ]
+}

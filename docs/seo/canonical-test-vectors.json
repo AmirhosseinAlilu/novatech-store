@@ -1,0 +1,142 @@
+[
+  {
+    "description": "Homepage clean URL",
+    "input": "/",
+    "canonical_path": "/",
+    "expected_canonical": "http://localhost:5173/",
+    "expected_robots": "index,follow"
+  },
+  {
+    "description": "Products listing clean URL",
+    "input": "/products",
+    "canonical_path": "/products",
+    "expected_canonical": "http://localhost:5173/products",
+    "expected_robots": "index,follow"
+  },
+  {
+    "description": "Products listing with sort filter",
+    "input": "/products?sort=price_asc",
+    "canonical_path": "/products",
+    "expected_canonical": "http://localhost:5173/products",
+    "expected_robots": "noindex,follow"
+  },
+  {
+    "description": "Products listing with search query",
+    "input": "/products?q=موبایل",
+    "canonical_path": "/products",
+    "expected_canonical": "http://localhost:5173/products",
+    "expected_robots": "noindex,follow"
+  },
+  {
+    "description": "Products listing page 2 clean",
+    "input": "/products?page=2",
+    "canonical_path": "/products?page=2",
+    "expected_canonical": "http://localhost:5173/products?page=2",
+    "expected_robots": "index,follow"
+  },
+  {
+    "description": "Products listing page 2 with filters",
+    "input": "/products?sort=newest&page=2",
+    "canonical_path": "/products?page=2",
+    "expected_canonical": "http://localhost:5173/products?page=2",
+    "expected_robots": "noindex,follow"
+  },
+  {
+    "description": "Category clean URL with Persian slug",
+    "input": "/category/کالای-دیجیتال",
+    "canonical_path": "/category/%DA%A9%D8%A7%D9%84%D8%A7%DB%8C-%D8%AF%DB%8C%D8%AC%DB%8C%D8%AA%D8%A7%D9%84",
+    "expected_canonical": "http://localhost:5173/category/%DA%A9%D8%A7%D9%84%D8%A7%DB%8C-%D8%AF%DB%8C%D8%AC%DB%8C%D8%AA%D8%A7%D9%84",
+    "expected_robots": "index,follow"
+  },
+  {
+    "description": "Category listing with filter",
+    "input": "/category/کالای-دیجیتال?brand=samsung",
+    "canonical_path": "/category/%DA%A9%D8%A7%D9%84%D8%A7%DB%8C-%D8%AF%DB%8C%D8%AC%DB%8C%D8%AA%D8%A7%D9%84",
+    "expected_canonical": "http://localhost:5173/category/%DA%A9%D8%A7%D9%84%D8%A7%DB%8C-%D8%AF%DB%8C%D8%AC%DB%8C%D8%AA%D8%A7%D9%84",
+    "expected_robots": "noindex,follow"
+  },
+  {
+    "description": "Category listing page 3",
+    "input": "/category/کالای-دیجیتال?page=3",
+    "canonical_path": "/category/%DA%A9%D8%A7%D9%84%D8%A7%DB%8C-%D8%AF%DB%8C%D8%AC%DB%8C%D8%AA%D8%A7%D9%84?page=3",
+    "expected_canonical": "http://localhost:5173/category/%DA%A9%D8%A7%D9%84%D8%A7%DB%8C-%D8%AF%DB%8C%D8%AC%DB%8C%D8%AA%D8%A7%D9%84?page=3",
+    "expected_robots": "index,follow"
+  },
+  {
+    "description": "Product detail clean URL",
+    "input": "/products/گوشی-موبایل-سامسونگ",
+    "canonical_path": "/products/%DA%AF%D9%88%D8%B4%DB%8C-%D9%85%D9%88%D8%A8%D8%A7%DB%8C%D9%84-%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%DA%AF",
+    "expected_canonical": "http://localhost:5173/products/%DA%AF%D9%88%D8%B4%DB%8C-%D9%85%D9%88%D8%A8%D8%A7%DB%8C%D9%84-%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%DA%AF",
+    "expected_robots": "index,follow"
+  },
+  {
+    "description": "Product detail with trailing slash",
+    "input": "/products/گوشی-موبایل-سامسونگ/",
+    "canonical_path": "/products/%DA%AF%D9%88%D8%B4%DB%8C-%D9%85%D9%88%D8%A8%D8%A7%DB%8C%D9%84-%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%DA%AF",
+    "expected_canonical": "http://localhost:5173/products/%DA%AF%D9%88%D8%B4%DB%8C-%D9%85%D9%88%D8%A8%D8%A7%DB%8C%D9%84-%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%DA%AF",
+    "expected_robots": "index,follow"
+  },
+  {
+    "description": "Blog listing clean URL",
+    "input": "/blog",
+    "canonical_path": "/blog",
+    "expected_canonical": "http://localhost:5173/blog",
+    "expected_robots": "index,follow"
+  },
+  {
+    "description": "Blog listing page 2",
+    "input": "/blog?page=2",
+    "canonical_path": "/blog?page=2",
+    "expected_canonical": "http://localhost:5173/blog?page=2",
+    "expected_robots": "index,follow"
+  },
+  {
+    "description": "Blog category clean URL",
+    "input": "/blog/category/تکنولوژی",
+    "canonical_path": "/blog/category/%D8%AA%DA%A9%D9%86%D9%88%D9%84%D9%88%DA%98%DB%8C",
+    "expected_canonical": "http://localhost:5173/blog/category/%D8%AA%DA%A9%D9%86%D9%88%D9%84%D9%88%DA%98%DB%8C",
+    "expected_robots": "index,follow"
+  },
+  {
+    "description": "Blog post clean URL",
+    "input": "/blog/راهنمای-خرید-گوشی",
+    "canonical_path": "/blog/%D8%B1%D8%A7%D9%87%D9%86%D9%85%D8%A7%DB%8C-%D8%AE%D8%B1%DB%8C%D8%AF-%DA%AF%D9%88%D8%B4%DB%8C",
+    "expected_canonical": "http://localhost:5173/blog/%D8%B1%D8%A7%D9%87%D9%86%D9%85%D8%A7%DB%8C-%D8%AE%D8%B1%DB%8C%D8%AF-%DA%AF%D9%88%D8%B4%DB%8C",
+    "expected_robots": "index,follow"
+  },
+  {
+    "description": "Private transactional route /cart",
+    "input": "/cart",
+    "canonical_path": "/cart",
+    "expected_canonical": "http://localhost:5173/cart",
+    "expected_robots": "noindex,nofollow"
+  },
+  {
+    "description": "Private transactional route /checkout",
+    "input": "/checkout",
+    "canonical_path": "/checkout",
+    "expected_canonical": "http://localhost:5173/checkout",
+    "expected_robots": "noindex,nofollow"
+  },
+  {
+    "description": "Private transactional route /account",
+    "input": "/account",
+    "canonical_path": "/account",
+    "expected_canonical": "http://localhost:5173/account",
+    "expected_robots": "noindex,nofollow"
+  },
+  {
+    "description": "Private route /admin/products",
+    "input": "/admin/products",
+    "canonical_path": "/admin/products",
+    "expected_canonical": "http://localhost:5173/admin/products",
+    "expected_robots": "noindex,nofollow"
+  },
+  {
+    "description": "Private route /search",
+    "input": "/search?q=laptop",
+    "canonical_path": "/search",
+    "expected_canonical": "http://localhost:5173/search",
+    "expected_robots": "noindex,nofollow"
+  }
+]

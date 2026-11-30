@@ -1,0 +1,12 @@
+{
+  "success": false,
+  "data": null,
+  "meta": {},
+  "errors": [
+    {
+      "code": "VALIDATION_ERROR",
+      "message": "The given data was invalid.",
+      "field": "email"
+    }
+  ]
+}

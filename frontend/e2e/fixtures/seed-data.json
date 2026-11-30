@@ -1,0 +1,337 @@
+{
+  "users": {
+    "admin": {
+      "name": "System Admin",
+      "email": "admin@shop.test",
+      "password": "Password123!",
+      "role": "admin"
+    },
+    "order_manager": {
+      "name": "Order Manager",
+      "email": "order-manager@shop.test",
+      "password": "Password123!",
+      "role": "support",
+      "staff_role": "order_manager"
+    },
+    "content_manager": {
+      "name": "Content Manager",
+      "email": "content-manager@shop.test",
+      "password": "Password123!",
+      "role": "support",
+      "staff_role": "content_manager"
+    },
+    "product_manager": {
+      "name": "Product Manager",
+      "email": "product-manager@shop.test",
+      "password": "Password123!",
+      "role": "support",
+      "staff_role": "product_manager"
+    },
+    "buyer1": {
+      "name": "First Buyer",
+      "email": "buyer1@shop.test",
+      "password": "Password123!",
+      "role": "customer"
+    },
+    "buyer2": {
+      "name": "Second Buyer",
+      "email": "buyer2@shop.test",
+      "password": "Password123!",
+      "role": "customer"
+    },
+    "customer": {
+      "name": "Demo Customer",
+      "email": "customer@shop.test",
+      "password": "Password123!",
+      "role": "customer"
+    }
+  },
+  "coupons": {
+    "valid": {
+      "code": "E2E10",
+      "type": "percentage",
+      "value": 10,
+      "min_order_amount": 1000,
+      "is_active": true
+    },
+    "expired": {
+      "code": "EXPIRED",
+      "type": "fixed",
+      "value": 500,
+      "min_order_amount": 0,
+      "is_active": true,
+      "is_expired": true
+    },
+    "exhausted": {
+      "code": "EXHAUSTED",
+      "type": "fixed",
+      "value": 200,
+      "min_order_amount": 0,
+      "is_active": true,
+      "usage_limit": 0
+    }
+  },
+  "shipping": [
+    {
+      "code": "std",
+      "name": "Standard Shipping",
+      "cost": 599,
+      "is_active": true
+    },
+    {
+      "code": "express",
+      "name": "Express Air Shipping",
+      "cost": 1499,
+      "is_active": true
+    }
+  ],
+  "categories": [
+    {
+      "slug": "mobile",
+      "name": "Smartphones & Tablets"
+    },
+    {
+      "slug": "laptop",
+      "name": "Laptops & Computers"
+    },
+    {
+      "slug": "audio",
+      "name": "Audio & Video"
+    }
+  ],
+  "brands": [
+    {
+      "slug": "samsung",
+      "name": "Samsung"
+    },
+    {
+      "slug": "apple",
+      "name": "Apple"
+    },
+    {
+      "slug": "sony",
+      "name": "Sony"
+    },
+    {
+      "slug": "dell",
+      "name": "Dell"
+    },
+    {
+      "slug": "asus",
+      "name": "ASUS"
+    },
+    {
+      "slug": "xiaomi",
+      "name": "Xiaomi"
+    }
+  ],
+  "products": [
+    {
+      "slug": "samsung-galaxy-s24-ultra",
+      "name": "Samsung Galaxy S24 Ultra",
+      "category_slug": "mobile",
+      "brand_slug": "samsung",
+      "is_featured": true,
+      "variants": [
+        {
+          "sku": "S24-BLK-256",
+          "price_cents": 99900,
+          "compare_price_cents": null,
+          "stock": 15
+        },
+        {
+          "sku": "S24-GRY-512",
+          "price_cents": 119900,
+          "compare_price_cents": null,
+          "stock": 10
+        }
+      ]
+    },
+    {
+      "slug": "macbook-pro-m3",
+      "name": "Apple MacBook Pro M3",
+      "category_slug": "laptop",
+      "brand_slug": "apple",
+      "is_featured": false,
+      "variants": [
+        {
+          "sku": "MBP-M3-16",
+          "price_cents": 159900,
+          "compare_price_cents": null,
+          "stock": 8
+        }
+      ]
+    },
+    {
+      "slug": "race-product-single-stock",
+      "name": "Limited Edition Single-Stock Item",
+      "category_slug": "mobile",
+      "brand_slug": "xiaomi",
+      "is_featured": false,
+      "variants": [
+        {
+          "sku": "RACE-SINGLE-01",
+          "price_cents": 19900,
+          "compare_price_cents": null,
+          "stock": 1
+        }
+      ]
+    },
+    {
+      "slug": "discounted-product-special",
+      "name": "Special Deal Promotional Item",
+      "category_slug": "audio",
+      "brand_slug": "sony",
+      "is_featured": true,
+      "variants": [
+        {
+          "sku": "DISC-SPECIAL-01",
+          "price_cents": 14900,
+          "compare_price_cents": 19900,
+          "stock": 20
+        }
+      ]
+    },
+    {
+      "slug": "variant-product-with-oos",
+      "name": "Multi-Variant Headset (Partial Stock)",
+      "category_slug": "laptop",
+      "brand_slug": "asus",
+      "is_featured": false,
+      "variants": [
+        {
+          "sku": "VAR-IN-STOCK",
+          "price_cents": 49900,
+          "compare_price_cents": null,
+          "stock": 10
+        },
+        {
+          "sku": "VAR-OUT-STOCK",
+          "price_cents": 64900,
+          "compare_price_cents": null,
+          "stock": 0
+        }
+      ]
+    },
+    {
+      "slug": "iphone-15-pro",
+      "name": "Apple iPhone 15 Pro",
+      "category_slug": "mobile",
+      "brand_slug": "apple",
+      "is_featured": true,
+      "variants": [
+        {
+          "sku": "IP15P-128",
+          "price_cents": 99900,
+          "compare_price_cents": null,
+          "stock": 5
+        }
+      ]
+    },
+    {
+      "slug": "sony-wh1000xm5",
+      "name": "Sony WH-1000XM5 Wireless Headphones",
+      "category_slug": "audio",
+      "brand_slug": "sony",
+      "is_featured": false,
+      "variants": [
+        {
+          "sku": "SONY-XM5-BLK",
+          "price_cents": 34900,
+          "compare_price_cents": null,
+          "stock": 10
+        }
+      ]
+    },
+    {
+      "slug": "dell-xps-15",
+      "name": "Dell XPS 15 Laptop",
+      "category_slug": "laptop",
+      "brand_slug": "dell",
+      "is_featured": false,
+      "variants": [
+        {
+          "sku": "DELL-XPS15-32",
+          "price_cents": 139900,
+          "compare_price_cents": null,
+          "stock": 4
+        }
+      ]
+    },
+    {
+      "slug": "ipad-air-m2",
+      "name": "Apple iPad Air M2",
+      "category_slug": "mobile",
+      "brand_slug": "apple",
+      "is_featured": false,
+      "variants": [
+        {
+          "sku": "IPAD-AIR-M2",
+          "price_cents": 59900,
+          "compare_price_cents": null,
+          "stock": 7
+        }
+      ]
+    },
+    {
+      "slug": "samsung-galaxy-tab-s9",
+      "name": "Samsung Galaxy Tab S9",
+      "category_slug": "mobile",
+      "brand_slug": "samsung",
+      "is_featured": false,
+      "variants": [
+        {
+          "sku": "TAB-S9-WIFI",
+          "price_cents": 69900,
+          "compare_price_cents": null,
+          "stock": 6
+        }
+      ]
+    },
+    {
+      "slug": "asus-rog-zephyrus",
+      "name": "ASUS ROG Zephyrus Gaming Laptop",
+      "category_slug": "laptop",
+      "brand_slug": "asus",
+      "is_featured": false,
+      "variants": [
+        {
+          "sku": "ROG-G16-4070",
+          "price_cents": 169900,
+          "compare_price_cents": null,
+          "stock": 3
+        }
+      ]
+    },
+    {
+      "slug": "xiaomi-14-pro",
+      "name": "Xiaomi 14 Pro",
+      "category_slug": "mobile",
+      "brand_slug": "xiaomi",
+      "is_featured": false,
+      "variants": [
+        {
+          "sku": "MI14P-512",
+          "price_cents": 84900,
+          "compare_price_cents": null,
+          "stock": 12
+        }
+      ]
+    }
+  ],
+  "blog": {
+    "category": {
+      "slug": "tech-reviews",
+      "name": "Tech Reviews"
+    },
+    "post": {
+      "slug": "samsung-s24-review",
+      "title": "Samsung Galaxy S24 Ultra In-Depth Review",
+      "excerpt": "A closer look at Samsung's 2024 flagship phone, camera optics, and Galaxy AI suite."
+    }
+  },
+  "past_order": {
+    "number": "ORD-E2E-DELIV01",
+    "customer": "buyer1"
+  }
+}

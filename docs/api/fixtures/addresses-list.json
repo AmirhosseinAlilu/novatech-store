@@ -1,0 +1,23 @@
+{
+  "success": true,
+  "data": [
+    {
+      "id": 1,
+      "recipient_name": "Sarah Taylor",
+      "recipient_phone": "+15552345678",
+      "province": {
+        "id": 1,
+        "name": "California"
+      },
+      "city": {
+        "id": 1,
+        "name": "San Francisco"
+      },
+      "address_line": "548 Market St, Suite 400",
+      "postal_code": "94104",
+      "is_default": true
+    }
+  ],
+  "meta": {},
+  "errors": []
+}

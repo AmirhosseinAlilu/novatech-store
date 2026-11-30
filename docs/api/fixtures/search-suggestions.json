@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "data": {
+    "products": [
+      {
+        "id": 1,
+        "name": "Samsung Galaxy S24",
+        "slug": "samsung-phone"
+      }
+    ],
+    "categories": [
+      {
+        "id": 1,
+        "name": "Smartphones",
+        "slug": "mobile"
+      }
+    ]
+  },
+  "meta": {},
+  "errors": []
+}

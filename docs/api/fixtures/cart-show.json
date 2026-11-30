@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "data": {
+    "id": 1,
+    "items": [
+      {
+        "id": 1,
+        "variant_id": 1,
+        "quantity": 2,
+        "unit_price": 12900,
+        "line_total": 25800,
+        "variant": {
+          "id": 1,
+          "name": "Black",
+          "stock": 5,
+          "available": true
+        }
+      }
+    ],
+    "items_count": 2,
+    "subtotal": 25800,
+    "total": 25800
+  },
+  "meta": {},
+  "errors": []
+}

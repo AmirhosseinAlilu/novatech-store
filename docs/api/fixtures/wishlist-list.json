@@ -1,0 +1,17 @@
+{
+  "success": true,
+  "data": [
+    {
+      "id": 1,
+      "product_id": 1,
+      "product": {
+        "id": 1,
+        "name": "Smartphone",
+        "slug": "smartphone",
+        "price_from": 69900
+      }
+    }
+  ],
+  "meta": {},
+  "errors": []
+}

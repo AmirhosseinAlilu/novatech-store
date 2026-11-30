@@ -1,0 +1,12 @@
+{
+  "success": true,
+  "data": {
+    "subtotal": 2000000,
+    "discount_total": 0,
+    "payable_total": 2000000,
+    "is_valid": true,
+    "errors": []
+  },
+  "meta": {},
+  "errors": []
+}

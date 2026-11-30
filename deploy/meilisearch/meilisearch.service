@@ -1,0 +1,27 @@
+[Unit]
+Description=Meilisearch Daemon for NovaTech Store Search
+Documentation=https://www.meilisearch.com/docs
+After=network.target
+
+[Service]
+Type=simple
+User=meilisearch
+Group=meilisearch
+WorkingDirectory=/var/lib/meilisearch
+EnvironmentFile=/etc/meilisearch.env
+ExecStart=/usr/local/bin/meilisearch
+Restart=always
+RestartSec=5s
+
+# Security sandboxing
+ProtectSystem=full
+ProtectHome=true
+NoNewPrivileges=true
+PrivateTmp=true
+
+# High performance limits
+LimitNOFILE=65535
+LimitNPROC=4096
+
+[Install]
+WantedBy=multi-user.target

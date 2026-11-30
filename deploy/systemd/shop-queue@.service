@@ -1,0 +1,33 @@
+[Unit]
+Description=Shop Background Queue Worker %I
+After=network.target mysql.service php8.2-fpm.service
+Requires=mysql.service
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/shop/current/backend
+
+# Execution parameters:
+# --sleep=3: Sleep 3s when queue is empty
+# --tries=3: Maximum attempts before logging to failed_jobs
+# --max-time=3600: Recycle worker every hour to guarantee zero memory fragmentation
+# --max-jobs=1000: Recycle worker after 1000 jobs
+# --memory=256: Maximum PHP memory ceiling
+# --timeout=60: Worker timeout (must be LESS than queue retry_after of 90s)
+ExecStart=/usr/bin/php /var/www/shop/current/backend/artisan queue:work --sleep=3 --tries=3 --max-time=3600 --max-jobs=1000 --memory=256 --timeout=60
+
+Restart=always
+RestartSec=3
+
+# Systemd Sandboxing & Security Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/var/www/shop/shared/storage /var/www/shop/current/backend/bootstrap/cache
+MemoryMax=384M
+
+[Install]
+WantedBy=multi-user.target

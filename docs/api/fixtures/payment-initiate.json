@@ -1,0 +1,17 @@
+{
+  "success": true,
+  "data": {
+    "payment": {
+      "id": 1,
+      "reference": "PAY-REF-12345",
+      "amount": 2040000,
+      "status": "pending"
+    },
+    "redirect": {
+      "url": "http://localhost:5173/payment/mock/AUTH123456789",
+      "method": "GET"
+    }
+  },
+  "meta": {},
+  "errors": []
+}

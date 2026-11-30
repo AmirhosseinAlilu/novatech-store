@@ -1,0 +1,33 @@
+services:
+  meilisearch:
+    image: getmeili/meilisearch:v1.12
+    container_name: shop-meilisearch
+    restart: always
+    ports:
+      - "127.0.0.1:7700:7700"
+    environment:
+      - MEILI_ENV=production
+      - MEILI_NO_ANALYTICS=true
+      - MEILI_MASTER_KEY=${MEILI_MASTER_KEY}
+      - MEILI_MAX_INDEXING_MEMORY=1Gb
+      - MEILI_HTTP_PAYLOAD_SIZE_LIMIT=100Mb
+      - MEILI_DB_PATH=/meili_data/data.ms
+    volumes:
+      - meili_data:/meili_data
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: '2.0'
+        reservations:
+          memory: 512M
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:7700/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  meili_data:
+    driver: local

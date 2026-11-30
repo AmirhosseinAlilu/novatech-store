@@ -1,0 +1,10 @@
+# ==============================================================================
+# Laravel Task Scheduler Cron Entry for Shop Monolith
+# Install to: /etc/cron.d/shop (permissions 0644, owned by root:root)
+# ==============================================================================
+
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
+
+# Execute the Laravel command scheduler every minute as www-data
+* * * * * www-data /usr/bin/php /var/www/shop/current/backend/artisan schedule:run >> /dev/null 2>&1

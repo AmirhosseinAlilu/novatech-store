@@ -1,0 +1,28 @@
+{
+  "success": true,
+  "data": {
+    "categories": [
+      {
+        "id": 1,
+        "name": "Smartphones",
+        "slug": "mobile",
+        "count": 5
+      }
+    ],
+    "brands": [
+      {
+        "id": 1,
+        "name": "Samsung",
+        "slug": "samsung",
+        "count": 3
+      }
+    ],
+    "price_range": {
+      "min": 5000,
+      "max": 250000
+    },
+    "attributes": []
+  },
+  "meta": {},
+  "errors": []
+}

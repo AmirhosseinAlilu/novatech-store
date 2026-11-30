@@ -1,0 +1,37 @@
+{
+  "success": true,
+  "data": {
+    "id": 1,
+    "number": "ORD-20261027-001",
+    "status": "paid",
+    "subtotal": 69900,
+    "shipping_cost": 1500,
+    "discount_total": 1000,
+    "grand_total": 70400,
+    "items": [
+      {
+        "id": 1,
+        "product_name": "Smartphone",
+        "quantity": 1,
+        "unit_price": 69900,
+        "line_total": 69900
+      }
+    ],
+    "address": {
+      "recipient_name": "Sarah Taylor",
+      "address_line": "548 Market St, San Francisco, CA 94104"
+    },
+    "history": [
+      {
+        "from_status": "pending",
+        "to_status": "awaiting_payment"
+      },
+      {
+        "from_status": "awaiting_payment",
+        "to_status": "paid"
+      }
+    ]
+  },
+  "meta": {},
+  "errors": []
+}

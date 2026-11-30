@@ -1,0 +1,337 @@
+{
+  "users": {
+    "admin": {
+      "name": "مدیر سامانه",
+      "email": "admin@shop.test",
+      "password": "Password123!",
+      "role": "admin"
+    },
+    "order_manager": {
+      "name": "مدیر سفارش‌ها",
+      "email": "order-manager@shop.test",
+      "password": "Password123!",
+      "role": "support",
+      "staff_role": "order_manager"
+    },
+    "content_manager": {
+      "name": "مدیر محتوا",
+      "email": "content-manager@shop.test",
+      "password": "Password123!",
+      "role": "support",
+      "staff_role": "content_manager"
+    },
+    "product_manager": {
+      "name": "مدیر محصولات",
+      "email": "product-manager@shop.test",
+      "password": "Password123!",
+      "role": "support",
+      "staff_role": "product_manager"
+    },
+    "buyer1": {
+      "name": "خریدار یک",
+      "email": "buyer1@shop.test",
+      "password": "Password123!",
+      "role": "customer"
+    },
+    "buyer2": {
+      "name": "خریدار دو",
+      "email": "buyer2@shop.test",
+      "password": "Password123!",
+      "role": "customer"
+    },
+    "customer": {
+      "name": "کاربر عادی",
+      "email": "customer@shop.test",
+      "password": "Password123!",
+      "role": "customer"
+    }
+  },
+  "coupons": {
+    "valid": {
+      "code": "E2E10",
+      "type": "percentage",
+      "value": 10,
+      "min_order_amount": 100000,
+      "is_active": true
+    },
+    "expired": {
+      "code": "EXPIRED",
+      "type": "fixed",
+      "value": 50000,
+      "min_order_amount": 0,
+      "is_active": true,
+      "is_expired": true
+    },
+    "exhausted": {
+      "code": "EXHAUSTED",
+      "type": "fixed",
+      "value": 20000,
+      "min_order_amount": 0,
+      "is_active": true,
+      "usage_limit": 0
+    }
+  },
+  "shipping": [
+    {
+      "code": "std",
+      "name": "پست پیشتاز",
+      "cost": 50000,
+      "is_active": true
+    },
+    {
+      "code": "express",
+      "name": "ارسال اکسپرس",
+      "cost": 90000,
+      "is_active": true
+    }
+  ],
+  "categories": [
+    {
+      "slug": "mobile",
+      "name": "گوشی موبایل"
+    },
+    {
+      "slug": "laptop",
+      "name": "لپ‌تاپ و کامپیوتر"
+    },
+    {
+      "slug": "audio",
+      "name": "صوتی و تصویری"
+    }
+  ],
+  "brands": [
+    {
+      "slug": "samsung",
+      "name": "سامسونگ"
+    },
+    {
+      "slug": "apple",
+      "name": "اپل"
+    },
+    {
+      "slug": "sony",
+      "name": "سونی"
+    },
+    {
+      "slug": "dell",
+      "name": "دل"
+    },
+    {
+      "slug": "asus",
+      "name": "ایسوس"
+    },
+    {
+      "slug": "xiaomi",
+      "name": "شیائومی"
+    }
+  ],
+  "products": [
+    {
+      "slug": "samsung-galaxy-s24-ultra",
+      "name": "سامسونگ گلکسی اس ۲۴ اولترا",
+      "category_slug": "mobile",
+      "brand_slug": "samsung",
+      "is_featured": true,
+      "variants": [
+        {
+          "sku": "S24-BLK-256",
+          "price_rials": 65000000,
+          "compare_price_rials": null,
+          "stock": 15
+        },
+        {
+          "sku": "S24-GRY-512",
+          "price_rials": 75000000,
+          "compare_price_rials": null,
+          "stock": 10
+        }
+      ]
+    },
+    {
+      "slug": "macbook-pro-m3",
+      "name": "مک‌بوک پرو ام ۳ اپل",
+      "category_slug": "laptop",
+      "brand_slug": "apple",
+      "is_featured": false,
+      "variants": [
+        {
+          "sku": "MBP-M3-16",
+          "price_rials": 95000000,
+          "compare_price_rials": null,
+          "stock": 8
+        }
+      ]
+    },
+    {
+      "slug": "race-product-single-stock",
+      "name": "محصول تک‌موجودی مسابقه",
+      "category_slug": "mobile",
+      "brand_slug": "xiaomi",
+      "is_featured": false,
+      "variants": [
+        {
+          "sku": "RACE-SINGLE-01",
+          "price_rials": 10000000,
+          "compare_price_rials": null,
+          "stock": 1
+        }
+      ]
+    },
+    {
+      "slug": "discounted-product-special",
+      "name": "محصول شگفت‌انگیز تخفیف‌دار",
+      "category_slug": "audio",
+      "brand_slug": "sony",
+      "is_featured": true,
+      "variants": [
+        {
+          "sku": "DISC-SPECIAL-01",
+          "price_rials": 12000000,
+          "compare_price_rials": 15000000,
+          "stock": 20
+        }
+      ]
+    },
+    {
+      "slug": "variant-product-with-oos",
+      "name": "محصول چند متغیره با ناموجود",
+      "category_slug": "laptop",
+      "brand_slug": "asus",
+      "is_featured": false,
+      "variants": [
+        {
+          "sku": "VAR-IN-STOCK",
+          "price_rials": 35000000,
+          "compare_price_rials": null,
+          "stock": 10
+        },
+        {
+          "sku": "VAR-OUT-STOCK",
+          "price_rials": 45000000,
+          "compare_price_rials": null,
+          "stock": 0
+        }
+      ]
+    },
+    {
+      "slug": "iphone-15-pro",
+      "name": "آیفون ۱۵ پرو اپل",
+      "category_slug": "mobile",
+      "brand_slug": "apple",
+      "is_featured": true,
+      "variants": [
+        {
+          "sku": "IP15P-128",
+          "price_rials": 70000000,
+          "compare_price_rials": null,
+          "stock": 5
+        }
+      ]
+    },
+    {
+      "slug": "sony-wh1000xm5",
+      "name": "هدفون بی‌سیم سونی WH-1000XM5",
+      "category_slug": "audio",
+      "brand_slug": "sony",
+      "is_featured": false,
+      "variants": [
+        {
+          "sku": "SONY-XM5-BLK",
+          "price_rials": 18000000,
+          "compare_price_rials": null,
+          "stock": 10
+        }
+      ]
+    },
+    {
+      "slug": "dell-xps-15",
+      "name": "لپ‌تاپ دل XPS 15",
+      "category_slug": "laptop",
+      "brand_slug": "dell",
+      "is_featured": false,
+      "variants": [
+        {
+          "sku": "DELL-XPS15-32",
+          "price_rials": 85000000,
+          "compare_price_rials": null,
+          "stock": 4
+        }
+      ]
+    },
+    {
+      "slug": "ipad-air-m2",
+      "name": "آیپد ایر ام ۲ اپل",
+      "category_slug": "mobile",
+      "brand_slug": "apple",
+      "is_featured": false,
+      "variants": [
+        {
+          "sku": "IPAD-AIR-M2",
+          "price_rials": 45000000,
+          "compare_price_rials": null,
+          "stock": 7
+        }
+      ]
+    },
+    {
+      "slug": "samsung-galaxy-tab-s9",
+      "name": "تبلت سامسونگ گلکسی تب اس ۹",
+      "category_slug": "mobile",
+      "brand_slug": "samsung",
+      "is_featured": false,
+      "variants": [
+        {
+          "sku": "TAB-S9-WIFI",
+          "price_rials": 40000000,
+          "compare_price_rials": null,
+          "stock": 6
+        }
+      ]
+    },
+    {
+      "slug": "asus-rog-zephyrus",
+      "name": "لپ‌تاپ گیمینگ ایسوس ROG Zephyrus",
+      "category_slug": "laptop",
+      "brand_slug": "asus",
+      "is_featured": false,
+      "variants": [
+        {
+          "sku": "ROG-G16-4070",
+          "price_rials": 110000000,
+          "compare_price_rials": null,
+          "stock": 3
+        }
+      ]
+    },
+    {
+      "slug": "xiaomi-14-pro",
+      "name": "شیائومی ۱۴ پرو",
+      "category_slug": "mobile",
+      "brand_slug": "xiaomi",
+      "is_featured": false,
+      "variants": [
+        {
+          "sku": "MI14P-512",
+          "price_rials": 50000000,
+          "compare_price_rials": null,
+          "stock": 12
+        }
+      ]
+    }
+  ],
+  "blog": {
+    "category": {
+      "slug": "tech-reviews",
+      "name": "بررسی فناوری"
+    },
+    "post": {
+      "slug": "samsung-s24-review",
+      "title": "بررسی تخصصی سامسونگ گلکسی اس ۲۴ اولترا",
+      "excerpt": "نگاهی جامع به پرچمدار سال ۲۰۲۴ سامسونگ و امکانات هوش مصنوعی آن."
+    }
+  },
+  "past_order": {
+    "number": "ORD-E2E-DELIV01",
+    "customer": "buyer1"
+  }
+}

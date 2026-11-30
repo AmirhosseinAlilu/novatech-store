@@ -1,0 +1,69 @@
+{
+  "name": "Variant Low Stock Alert",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "shop/low-stock",
+        "responseMode": "onReceived",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "name": "Webhook Inbound",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [100, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\n\nconst headers = $input.first().json.headers;\nconst rawBody = $input.first().json.rawBody || JSON.stringify($input.first().json.body);\nconst secret = $env.SHOP_WEBHOOK_SECRET;\n\nconst signatureHeader = headers['x-shop-signature'] || headers['X-Shop-Signature'];\nif (!signatureHeader) {\n  throw new Error('Missing X-Shop-Signature header');\n}\n\nconst parts = signatureHeader.split(',');\nlet timestamp = null;\nconst signatures = [];\n\nfor (const part of parts) {\n  const [key, value] = part.trim().split('=');\n  if (key === 't') timestamp = parseInt(value, 10);\n  if (key === 'v1') signatures.push(value);\n}\n\nif (!timestamp || signatures.length === 0) {\n  throw new Error('Malformed signature header');\n}\n\nconst now = Math.floor(Date.now() / 1000);\nif (Math.abs(now - timestamp) > 300) {\n  throw new Error('Signature timestamp out of tolerance window');\n}\n\nconst signedPayload = `${timestamp}.${rawBody}`;\nconst hmac = crypto.createHmac('sha256', secret);\nhmac.update(signedPayload);\nconst expectedSignature = hmac.digest('hex');\n\nlet matched = false;\nfor (const sig of signatures) {\n  if (sig.length === expectedSignature.length && crypto.timingSafeEqual(Buffer.from(sig, 'hex'), Buffer.from(expectedSignature, 'hex'))) {\n    matched = true;\n    break;\n  }\n}\n\nif (!matched) {\n  throw new Error('Invalid webhook signature');\n}\n\nreturn [{ json: { verified: true, event: typeof $input.first().json.body === 'string' ? JSON.parse($input.first().json.body) : $input.first().json.body } }];"
+      },
+      "name": "Verify Signature",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [320, 300]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
+        "text": "=⚠️ *Low Stock Product Alert!*\n\n📦 *Product:* {{ $json.event.data.product_name }}\n🏷 *SKU:* `{{ $json.event.data.sku }}`\n📊 *Available Stock:* {{ $json.event.data.available_stock }} units\n⚡ *Alert Threshold:* {{ $json.event.data.threshold }} units\n\n🔗 [View Inventory in Admin Panel](https://shop.example.com/admin/inventory)",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "name": "Telegram Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [560, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Inbound": {
+      "main": [
+        [
+          {
+            "node": "Verify Signature",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Signature": {
+      "main": [
+        [
+          {
+            "node": "Telegram Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,80 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: shop-automation-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_POSTGRESDB_USER:-n8n_user}
+      POSTGRES_PASSWORD: ${DB_POSTGRESDB_PASSWORD:-00000000-0000-0000-0000-000000000000}
+      POSTGRES_DB: ${DB_POSTGRESDB_DATABASE:-n8n_automation}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - automation-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_POSTGRESDB_USER:-n8n_user} -d ${DB_POSTGRESDB_DATABASE:-n8n_automation}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1024M
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: shop-automation-n8n
+    restart: unless-stopped
+    environment:
+      - N8N_HOST=automation.shop.example.com
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=https
+      - NODE_ENV=production
+      - WEBHOOK_URL=https://automation.shop.example.com/
+      - GENERIC_TIMEZONE=UTC
+      - TZ=UTC
+      - DB_TYPE=postgresdb
+      - DB_POSTGRESDB_HOST=postgres
+      - DB_POSTGRESDB_PORT=5432
+      - DB_POSTGRESDB_DATABASE=${DB_POSTGRESDB_DATABASE:-n8n_automation}
+      - DB_POSTGRESDB_USER=${DB_POSTGRESDB_USER:-n8n_user}
+      - DB_POSTGRESDB_PASSWORD=${DB_POSTGRESDB_PASSWORD:-00000000-0000-0000-0000-000000000000}
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+      - N8N_DIAGNOSTICS_ENABLED=false
+      - N8N_VERSION_NOTIFICATIONS_ENABLED=false
+      - N8N_METRICS=true
+      - N8N_PAYLOAD_SIZE_MAX=16
+      - EXECUTIONS_DATA_PRUNE=true
+      - EXECUTIONS_DATA_MAX_AGE=168
+      - EXECUTIONS_DATA_PRUNE_MAX_COUNT=10000
+      - SHOP_API_URL=https://shop.example.com/api/v1
+      - SHOP_API_KEY=${SHOP_API_KEY:-shk_live_0000000000000000_0000000000000000000000000000000000000000}
+      - SHOP_WEBHOOK_SECRET=${SHOP_WEBHOOK_SECRET:-whsec_0000000000000000000000000000000000000000000000000000000000000000}
+    ports:
+      - "127.0.0.1:5678:5678"
+    networks:
+      - automation-network
+    volumes:
+      - n8n_data:/home/node/.n8n
+    depends_on:
+      postgres:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 2048M
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+
+networks:
+  automation-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  n8n_data:

@@ -1,0 +1,71 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+!.env.testing.example
+!.env.e2e.example
+!.env.production.example
+
+# Dependencies
+node_modules/
+vendor/
+
+# Build and cache
+dist/
+dist-e2e/
+playwright-report/
+test-results/
+build/
+public/build/
+*.tsbuildinfo
+backend/bootstrap/cache/*.php
+backend/storage/framework/cache/data/*
+backend/storage/framework/sessions/*
+backend/storage/framework/views/*
+backend/storage/logs/*
+backend/storage/pail/
+*.cache
+
+# Laravel
+backend/storage/*.key
+Homestead.json
+Homestead.yaml
+auth.json
+
+# Logs and temp
+*.log
+*.tmp
+*.temp
+*.swp
+*.swo
+.cache/
+tmp/
+temp/
+
+# Test and coverage
+coverage/
+.phpunit.result.cache
+.phpunit.cache/
+.pest-result-cache
+.nyc_output/
+
+# IDE
+.idea/
+.vscode/
+.claude/
+.gemini/
+*.iml
+*.code-workspace
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+ehthumbs.db
+
+# Misc
+*.bak
+*.orig
+*.pid
+.turbo/
+.vite/

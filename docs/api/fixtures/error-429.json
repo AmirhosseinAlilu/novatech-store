@@ -1,0 +1,12 @@
+{
+  "success": false,
+  "data": null,
+  "meta": {},
+  "errors": [
+    {
+      "code": "TOO_MANY_REQUESTS",
+      "message": "Too many attempts. Please try again later.",
+      "field": null
+    }
+  ]
+}

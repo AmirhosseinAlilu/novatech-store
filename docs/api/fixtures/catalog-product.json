@@ -1,0 +1,35 @@
+{
+  "success": true,
+  "data": {
+    "id": 1,
+    "name": "Smartphone Model A",
+    "slug": "smartphone-model-a",
+    "description": "A powerful flagship smartphone with an AMOLED display",
+    "category": {
+      "id": 1,
+      "name": "Smartphones",
+      "slug": "mobile"
+    },
+    "brand": {
+      "id": 1,
+      "name": "Sample Brand",
+      "slug": "sample-brand"
+    },
+    "variants": [
+      {
+        "id": 1,
+        "sku": "SM-A-BLK",
+        "price_cents": 69900,
+        "stock": 10,
+        "reserved": 0,
+        "available_stock": 10,
+        "attributes": []
+      }
+    ],
+    "images": [],
+    "rating": 4.8,
+    "reviews_count": 12
+  },
+  "meta": {},
+  "errors": []
+}

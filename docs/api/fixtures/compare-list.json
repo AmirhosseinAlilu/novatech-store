@@ -1,0 +1,24 @@
+{
+  "success": true,
+  "data": {
+    "products": [
+      {
+        "id": 1,
+        "name": "Phone A",
+        "slug": "phone-a",
+        "price": 69900,
+        "attributes": []
+      },
+      {
+        "id": 2,
+        "name": "Phone B",
+        "slug": "phone-b",
+        "price": 79900,
+        "attributes": []
+      }
+    ],
+    "differences": []
+  },
+  "meta": {},
+  "errors": []
+}

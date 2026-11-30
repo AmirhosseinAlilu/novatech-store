@@ -1,0 +1,106 @@
+{
+  "name": "Daily Digest Telegram Report",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "55 23 * * *"
+            }
+          ]
+        }
+      },
+      "name": "Daily Schedule 23:55",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [100, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.SHOP_API_BASE_URL || 'https://shop.example.com' }}/api/v1/agent/reports/daily",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.SHOP_AGENT_TOKEN }}"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Get Daily Report",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [320, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const res = $input.first().json;\nconst report = (res.data && res.data.report) ? res.data.report : {};\n\nconst fmtUsd = (cents) => '$' + ((cents || 0) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });\nconst grossUsd = fmtUsd(report.gross_revenue);\nconst aovUsd = fmtUsd(report.average_order_value);\nconst totalOrders = (report.orders_count || 0).toLocaleString('en-US');\nconst paidOrders = (report.paid_orders_count || 0).toLocaleString('en-US');\nconst cancelledOrders = (report.cancelled_orders_count || 0).toLocaleString('en-US');\n\nlet categoriesText = 'No category sales recorded.';\nif (Array.isArray(report.top_categories) && report.top_categories.length > 0) {\n  categoriesText = report.top_categories.map((c, i) => {\n    return '  ' + (i + 1) + '. *' + c.name + '*: ' + fmtUsd(c.revenue);\n  }).join('\\n');\n}\n\nconst dateStr = report.date || 'Today';\nconst message = '📊 *NovaTech Store — Daily Sales Digest*\\n📅 Date: `' + dateStr + '`\\n\\n' +\n  '🛒 *Total Orders:* ' + totalOrders + '\\n' +\n  '✅ *Paid Orders:* ' + paidOrders + '\\n' +\n  '❌ *Cancelled Orders:* ' + cancelledOrders + '\\n' +\n  '💰 *Gross Revenue:* ' + grossUsd + '\\n' +\n  '📈 *Average Order Value:* ' + aovUsd + '\\n\\n' +\n  '🏆 *Top Selling Categories Today:*\\n' + categoriesText + '\\n\\n' +\n  '🔗 [View Reports in Admin Panel](https://shop.example.com/admin/reports)';\n\nreturn [{\n  json: {\n    message\n  }\n}];"
+      },
+      "name": "Format Daily Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [540, 300]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
+        "text": "={{ $json.message }}",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "name": "Telegram Daily Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [760, 300]
+    }
+  ],
+  "connections": {
+    "Daily Schedule 23:55": {
+      "main": [
+        [
+          {
+            "node": "Get Daily Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Daily Report": {
+      "main": [
+        [
+          {
+            "node": "Format Daily Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Daily Message": {
+      "main": [
+        [
+          {
+            "node": "Telegram Daily Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

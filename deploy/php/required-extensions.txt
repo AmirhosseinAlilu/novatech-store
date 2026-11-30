@@ -1,0 +1,26 @@
+# Required PHP 8.2+ Extensions for Shop Production
+bcmath
+ctype
+curl
+dom
+fileinfo
+filter
+gd
+hash
+iconv
+intl
+json
+libxml
+mbstring
+openssl
+pcre
+pdo
+pdo_mysql
+session
+tokenizer
+xml
+xmlreader
+xmlwriter
+zip
+zlib
+opcache

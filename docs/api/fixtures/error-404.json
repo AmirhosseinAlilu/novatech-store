@@ -1,0 +1,12 @@
+{
+  "success": false,
+  "data": null,
+  "meta": {},
+  "errors": [
+    {
+      "code": "NOT_FOUND",
+      "message": "The requested resource was not found.",
+      "field": null
+    }
+  ]
+}

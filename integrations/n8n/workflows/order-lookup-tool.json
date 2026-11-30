@@ -1,0 +1,86 @@
+{
+  "name": "Order Lookup Tool (Sub-Workflow)",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Execute Workflow Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1,
+      "position": [100, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SHOP_API_BASE_URL || 'https://shop.example.com' }}/api/v1/agent/orders/lookup",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.SHOP_AGENT_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "body": "={\n  \"order_number\": {{ JSON.stringify($json.order_number || '') }},\n  \"phone_last4\": {{ JSON.stringify($json.phone_last4 || '') }},\n  \"email\": {{ JSON.stringify($json.email || '') }}\n}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "name": "Call Shop Lookup API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [340, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const res = $input.first().json;\n\nif (!res.success || !res.data || !res.data.order) {\n  let errorMsg = 'No matching order was found, or the verification details (last 4 digits of phone or email) did not match.';\n  if (res.errors && res.errors.length > 0) {\n    if (res.errors[0].code === 'THROTTLED') {\n      errorMsg = 'Too many failed verification attempts. Please try again in 15 minutes.';\n    }\n  }\n  return [{\n    json: {\n      found: false,\n      message: errorMsg,\n      order: null\n    }\n  }];\n}\n\nconst order = res.data.order;\nconst statusMap = {\n  'pending_payment': 'Awaiting Payment',\n  'awaiting_payment': 'Awaiting Payment',\n  'paid': 'Paid & Preparing',\n  'processing': 'Processing',\n  'shipped': 'Shipped',\n  'delivered': 'Delivered',\n  'cancelled': 'Cancelled',\n  'refunded': 'Refunded'\n};\n\nconst statusLabel = statusMap[order.status] || order.status;\nconst grandTotalUsd = '$' + ((order.totals?.grand_total || 0) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });\n\nlet trackingInfo = 'No tracking number has been issued yet.';\nif (order.shipping && order.shipping.tracking_code) {\n  trackingInfo = `Tracking Number: ${order.shipping.tracking_code}`;\n}\n\nconst formattedSummary = `📦 Order ${order.number} Status:\\n` +\n  `🔹 Status: ${statusLabel}\\n` +\n  `💰 Grand Total: ${grandTotalUsd}\\n` +\n  `📍 Destination: ${order.city || ''}${order.city && order.province ? ', ' : ''}${order.province || ''}\\n` +\n  `🚚 Shipment: ${trackingInfo}`;\n\nreturn [{\n  json: {\n    found: true,\n    order_number: order.number,\n    status: order.status,\n    status_label: statusLabel,\n    summary: formattedSummary,\n    order: order\n  }\n}];"
+      },
+      "name": "Format Order Lookup Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [580, 300]
+    }
+  ],
+  "connections": {
+    "Execute Workflow Trigger": {
+      "main": [
+        [
+          {
+            "node": "Call Shop Lookup API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call Shop Lookup API": {
+      "main": [
+        [
+          {
+            "node": "Format Order Lookup Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
