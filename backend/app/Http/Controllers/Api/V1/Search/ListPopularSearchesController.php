@@ -29,7 +29,9 @@ final class ListPopularSearchesController extends Controller
                 ->map(fn (SearchTerm $t): array => [
                     'term' => $t->term,
                     'searches_count' => $t->searches_count,
-                ]);
+                ])
+                ->values()
+                ->all();
         }, (int) config('catalog.search.popular_ttl'));
 
         return ApiResponse::success($terms);

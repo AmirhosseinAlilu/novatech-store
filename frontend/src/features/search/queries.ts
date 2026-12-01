@@ -31,10 +31,11 @@ export function useSearchSuggestions(term: string, enabled = true) {
 /**
  * The storewide popular terms.
  */
-export function usePopularSearches() {
+export function usePopularSearches(enabled = true) {
   return useQuery<ApiResponse<PopularTerm[]>, ApiError>({
     queryKey: searchKeys.popular(),
     queryFn: searchApi.popular,
+    enabled,
     staleTime: 10 * 60_000,
   });
 }

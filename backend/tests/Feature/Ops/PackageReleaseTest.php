@@ -8,11 +8,17 @@ it('verifies package release script enforces safety exclusions and checksums', f
 
     try {
         $root = realpath(base_path('..'));
-        $cmd = 'cd /d ' . escapeshellarg($root) . ' && node scripts/package-release.mjs --version 1.0.0-test --out ' . escapeshellarg($tempDir) . ' --allow-dirty --skip-build --copy-vendor';
-        $output = shell_exec($cmd . ' 2>&1');
+        $distReady = false;
+        if (File::exists($root.'/frontend/dist/index.html')) {
+            exec('cd /d '.escapeshellarg($root).' && node scripts/check-dist.mjs 2>&1', $unused, $checkCode);
+            $distReady = ($checkCode === 0);
+        }
+        $skipFlag = $distReady ? ' --skip-build' : '';
+        $cmd = 'cd /d '.escapeshellarg($root).' && node scripts/package-release.mjs --version 1.0.0-test --out '.escapeshellarg($tempDir).' --allow-dirty'.$skipFlag.' --copy-vendor';
+        $output = shell_exec($cmd.' 2>&1');
 
-        $tarball = $tempDir . DIRECTORY_SEPARATOR . 'shop-1.0.0-test.tar.gz';
-        $shaFile = $tempDir . DIRECTORY_SEPARATOR . 'shop-1.0.0-test.tar.gz.sha256';
+        $tarball = $tempDir.DIRECTORY_SEPARATOR.'shop-1.0.0-test.tar.gz';
+        $shaFile = $tempDir.DIRECTORY_SEPARATOR.'shop-1.0.0-test.tar.gz.sha256';
 
         expect(File::exists($tarball))->toBeTrue()
             ->and(File::exists($shaFile))->toBeTrue();
@@ -23,7 +29,7 @@ it('verifies package release script enforces safety exclusions and checksums', f
         expect($shaContent)->toContain($computedSha);
 
         // Inspect tarball listing using tar -tzf
-        $listOutput = shell_exec("tar -tzf " . escapeshellarg($tarball));
+        $listOutput = shell_exec('tar -tzf '.escapeshellarg($tarball));
 
         // Strict assertions on exclusions
         expect($listOutput)->not->toContain('.env.local')

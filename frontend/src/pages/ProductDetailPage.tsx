@@ -25,6 +25,7 @@ import { ErrorState } from '@/components/common/ErrorState';
 import { ProductCard } from '@/features/products/components/ProductCard';
 import { formatNumber, formatPrice } from '@/lib/formatters';
 import { cn } from '@/lib/cn';
+import { resolveMediaUrl } from '@/lib/media';
 import { paths } from '@/routes/paths';
 import { toastStore } from '@/stores/toastStore';
 import {
@@ -761,7 +762,7 @@ function Lightbox({
     >
       <div className="relative max-h-full max-w-full p-4" onClick={(e) => e.stopPropagation()}>
         <img
-          src={image.url}
+          src={resolveMediaUrl(image.url)}
           alt={image.alt_text ?? productName}
           className="max-h-[85vh] max-w-full object-contain"
         />

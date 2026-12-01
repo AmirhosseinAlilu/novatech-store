@@ -9,6 +9,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { ErrorState } from '@/components/common/ErrorState';
 import { Dialog } from '@/components/ui/Dialog';
 import { formatNumber } from '@/lib/formatters';
+import { resolveMediaUrl } from '@/lib/media';
 import { cn } from '@/lib/cn';
 import { Star } from 'lucide-react';
 import type { Review } from '../types';
@@ -194,7 +195,7 @@ export function ReviewsSection({ slug }: { slug: string }) {
       {lightbox && lightbox.images[lightbox.index] && (
         <Dialog open onClose={() => setLightbox(null)} title={`Photo ${lightbox.index + 1}`}>
           <img
-            src={lightbox.images[lightbox.index]!.url}
+            src={resolveMediaUrl(lightbox.images[lightbox.index]!.url)}
             alt=""
             className="max-h-[70vh] w-full rounded object-contain"
           />

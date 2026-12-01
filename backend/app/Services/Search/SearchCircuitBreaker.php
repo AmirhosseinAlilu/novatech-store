@@ -9,6 +9,7 @@ use Throwable;
 final class SearchCircuitBreaker
 {
     private const FAILURES_KEY = 'search_circuit_breaker_failures';
+
     private const OPEN_UNTIL_KEY = 'search_circuit_breaker_open_until';
 
     /**
@@ -35,9 +36,9 @@ final class SearchCircuitBreaker
      */
     public function recordFailure(Throwable $e): void
     {
-        $threshold = (int) config('search.circuit_breaker.threshold', 5);
-        $windowSeconds = (int) config('search.circuit_breaker.window_seconds', 30);
-        $cooldownSeconds = (int) config('search.circuit_breaker.cooldown_seconds', 30);
+        $threshold = (int) config('search.circuit_breaker.threshold', config('search.meili.circuit.failure_threshold', 5));
+        $windowSeconds = (int) config('search.circuit_breaker.window_seconds', config('search.meili.circuit.failure_window', 30));
+        $cooldownSeconds = (int) config('search.circuit_breaker.cooldown_seconds', config('search.meili.circuit.reset_timeout', 30));
 
         $failures = (int) Cache::get(self::FAILURES_KEY, 0) + 1;
         Cache::put(self::FAILURES_KEY, $failures, $windowSeconds);

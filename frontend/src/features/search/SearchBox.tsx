@@ -2,6 +2,7 @@ import { useCallback, useId, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Search, X } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { resolveMediaUrl } from '@/lib/media';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useSearchSuggestions, usePopularSearches } from './queries';
 import { useRecentSearches } from './useRecentSearches';
@@ -34,7 +35,7 @@ export function SearchBox() {
 
   const debounced = useDebouncedValue(query, 300);
   const { data: suggestions } = useSearchSuggestions(debounced, open);
-  const { data: popular } = usePopularSearches();
+  const { data: popular } = usePopularSearches(open);
 
   const listboxId = useId();
   const inputId = useId();
@@ -249,7 +250,7 @@ export function SearchBox() {
                       )}
                     >
                       {product.image_url && (
-                        <img src={product.image_url} alt="" className="size-10 rounded object-cover" />
+                        <img src={resolveMediaUrl(product.image_url)} alt="" className="size-10 rounded object-cover" />
                       )}
                       <span className="line-clamp-1 flex-1">{product.name}</span>
                     </button>

@@ -9,6 +9,7 @@ use App\Http\Resources\ProductCardResource;
 use App\Jobs\LogSearchTerm;
 use App\Services\Catalog\SearchEngineManager;
 use App\Support\ApiResponse;
+use App\Support\CacheVersion;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -36,25 +37,52 @@ final class ListProductsController extends Controller
         SearchEngineManager $searchManager
     ): JsonResponse {
         $validated = $request->validated();
-        $page = $listProducts->execute($validated);
+        $isSearch = ! empty($validated['q']);
 
-        if (! empty($validated['q']) && (int) ($validated['page'] ?? 1) === 1) {
-            LogSearchTerm::dispatch((string) $validated['q'], $request->user()?->id, (int) $page->total());
+        if ($isSearch) {
+            $page = $listProducts->execute($validated);
+
+            if ((int) ($validated['page'] ?? 1) === 1) {
+                LogSearchTerm::dispatch((string) $validated['q'], $request->user()?->id, (int) $page->total());
+            }
+
+            $meta = ApiResponse::paginationMeta($page);
+
+            if ($listProducts->isTotalCapped()) {
+                $meta['total_capped'] = true;
+            }
+
+            if ($request->user()?->hasPermission('search.view')) {
+                $meta['search_engine'] = $searchManager->getActiveEngineName();
+            }
+
+            return ApiResponse::success(
+                ProductCardResource::collection($page),
+                $meta,
+            );
         }
 
-        $meta = ApiResponse::paginationMeta($page);
+        // Cache pre-resolved card arrays for non-search storefront listings so
+        // warm requests skip Eloquent unserialization and resource loops.
+        $payload = CacheVersion::remember('catalog', $listProducts->httpCacheKey($validated), function () use ($listProducts, $validated, $request): array {
+            $page = $listProducts->executeUncached($validated);
+            $meta = ApiResponse::paginationMeta($page);
 
-        if ($listProducts->isTotalCapped()) {
-            $meta['total_capped'] = true;
-        }
+            if ($listProducts->isTotalCapped()) {
+                $meta['total_capped'] = true;
+            }
 
+            return [
+                'data' => ProductCardResource::collection($page)->resolve($request),
+                'meta' => $meta,
+            ];
+        });
+
+        $meta = $payload['meta'];
         if ($request->user()?->hasPermission('search.view')) {
             $meta['search_engine'] = $searchManager->getActiveEngineName();
         }
 
-        return ApiResponse::success(
-            ProductCardResource::collection($page),
-            $meta,
-        );
+        return ApiResponse::success($payload['data'], $meta);
     }
 }

@@ -20,6 +20,7 @@ import { Badge } from '@/components/ui/Badge';
 import { formatPrice, formatNumber } from '@/lib/formatters';
 import { toastStore } from '@/stores/toastStore';
 import { paths } from '@/routes/paths';
+import { resolveMediaUrl } from '@/lib/media';
 
 export default function AdminProductsPage() {
   const queryClient = useQueryClient();
@@ -84,7 +85,7 @@ export default function AdminProductsPage() {
           <div className="size-10 shrink-0 overflow-hidden rounded-md border border-neutral-200 bg-neutral-50 flex items-center justify-center">
             {p.primary_image?.url ? (
               <img
-                src={p.primary_image.url}
+                src={resolveMediaUrl(p.primary_image.url)}
                 alt={p.name}
                 className="size-full object-cover"
                 loading="lazy"

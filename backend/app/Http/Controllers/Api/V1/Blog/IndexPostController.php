@@ -7,12 +7,12 @@ use App\Http\Resources\Blog\BlogPostCardResource;
 use App\Models\BlogPost;
 use App\Support\CacheVersion;
 use App\Support\TextNormalizer;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 final class IndexPostController extends Controller
 {
-    public function __invoke(Request $request): AnonymousResourceCollection
+    public function __invoke(Request $request): JsonResponse
     {
         $categorySlug = $request->string('category')->trim()->toString();
         $tagSlug = $request->string('tag')->trim()->toString();
@@ -20,7 +20,7 @@ final class IndexPostController extends Controller
         $page = max(1, (int) $request->input('page', 1));
         $perPage = min(30, max(1, (int) $request->input('per_page', 12)));
 
-        $cacheKey = "blog:posts:list:" . md5(json_encode([
+        $cacheKey = 'blog:posts:http:'.md5(json_encode([
             'cat' => $categorySlug,
             'tag' => $tagSlug,
             'q' => $search,
@@ -28,7 +28,7 @@ final class IndexPostController extends Controller
             'pp' => $perPage,
         ]));
 
-        $paginator = CacheVersion::remember('content', $cacheKey, function () use ($categorySlug, $tagSlug, $search, $perPage) {
+        $payload = CacheVersion::remember('content', $cacheKey, function () use ($categorySlug, $tagSlug, $search, $perPage, $request): array {
             $query = BlogPost::query()
                 ->published()
                 ->with(['category:id,name,slug', 'tags:id,name,slug', 'author:id,name'])
@@ -53,9 +53,11 @@ final class IndexPostController extends Controller
                 });
             }
 
-            return $query->paginate($perPage);
+            $paginator = $query->paginate($perPage);
+
+            return BlogPostCardResource::collection($paginator)->response($request)->getData(true);
         }, 60);
 
-        return BlogPostCardResource::collection($paginator);
+        return response()->json($payload);
     }
 }

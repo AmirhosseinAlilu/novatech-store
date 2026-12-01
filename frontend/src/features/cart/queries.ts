@@ -61,6 +61,34 @@ function emptyCart(): CartPayload {
 }
 
 /**
+ * Quantity of one specific variant currently in the cart.
+ *
+ * Uses a targeted TanStack Query `select` so changing one cart item does not
+ * force every unrelated ProductCard in a listing grid to re-render.
+ */
+export function useCartItemQuantity(variantId: number | null): number {
+  const { data: user } = useCurrentUser();
+  const isAuthenticated = user !== null && user !== undefined;
+
+  const guestQuantity = useGuestCartStore((s) =>
+    variantId ? (s.lines.find((l) => l.variantId === variantId)?.quantity ?? 0) : 0,
+  );
+
+  const { data: authQuantity = 0 } = useQuery({
+    queryKey: cartKeys.show(),
+    queryFn: () => cartApi.show(),
+    enabled: isAuthenticated && variantId !== null,
+    select: (res) => {
+      if (!variantId) return 0;
+      const lines = (res.data as CartPayload | undefined)?.lines ?? [];
+      return lines.find((l) => l.variant_id === variantId)?.quantity ?? 0;
+    },
+  });
+
+  return isAuthenticated ? authQuantity : guestQuantity;
+}
+
+/**
  * How many items the cart's badge should show.
  *
  * For a guest this is the local store's count — instant, no round-trip.

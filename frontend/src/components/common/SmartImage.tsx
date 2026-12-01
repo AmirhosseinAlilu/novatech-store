@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { cn } from '@/lib/cn';
+import { resolveMediaUrl } from '@/lib/media';
 import { ImageOff } from 'lucide-react';
 
 /**
@@ -14,12 +15,13 @@ const globalImageCache = new Set<string>();
  * Useful for hover prefetching or above-the-fold next slide prefetching.
  */
 export function preloadImage(src: string): void {
-  if (!src || globalImageCache.has(src)) return;
+  const resolved = resolveMediaUrl(src);
+  if (!resolved || globalImageCache.has(resolved)) return;
   const img = new Image();
   img.decoding = 'async';
-  img.src = src;
+  img.src = resolved;
   img.onload = () => {
-    globalImageCache.add(src);
+    globalImageCache.add(resolved);
   };
 }
 
@@ -58,39 +60,40 @@ export function SmartImage({
   imgClassName,
   ...props
 }: SmartImageProps) {
-  const isCached = Boolean(src && globalImageCache.has(src));
+  const resolvedSrc = resolveMediaUrl(src);
+  const isCached = Boolean(resolvedSrc && globalImageCache.has(resolvedSrc));
   const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>(
-    !src ? 'error' : isCached ? 'loaded' : 'loading'
+    !resolvedSrc ? 'error' : isCached ? 'loaded' : 'loading'
   );
-  const [prevSrc, setPrevSrc] = useState(src);
+  const [prevSrc, setPrevSrc] = useState(resolvedSrc);
   const imgRef = useRef<HTMLImageElement>(null);
 
-  if (prevSrc !== src) {
-    setPrevSrc(src);
-    const cachedNow = Boolean(src && globalImageCache.has(src));
-    setStatus(!src ? 'error' : cachedNow ? 'loaded' : 'loading');
+  if (prevSrc !== resolvedSrc) {
+    setPrevSrc(resolvedSrc);
+    const cachedNow = Boolean(resolvedSrc && globalImageCache.has(resolvedSrc));
+    setStatus(!resolvedSrc ? 'error' : cachedNow ? 'loaded' : 'loading');
   }
 
   useEffect(() => {
-    if (!src) {
+    if (!resolvedSrc) {
       setStatus('error');
       return;
     }
 
-    if (globalImageCache.has(src)) {
+    if (globalImageCache.has(resolvedSrc)) {
       setStatus('loaded');
       return;
     }
 
     if (imgRef.current?.complete) {
       if (imgRef.current.naturalWidth > 0) {
-        globalImageCache.add(src);
+        globalImageCache.add(resolvedSrc);
         setStatus('loaded');
       } else {
         setStatus('error');
       }
     }
-  }, [src]);
+  }, [resolvedSrc]);
 
   if (status === 'error') {
     return (
@@ -145,7 +148,7 @@ export function SmartImage({
 
       <img
         ref={imgRef}
-        src={src}
+        src={resolvedSrc}
         alt={alt}
         loading={props.loading ?? 'lazy'}
         decoding="async"
@@ -156,7 +159,7 @@ export function SmartImage({
           imgClassName,
         )}
         onLoad={(e) => {
-          if (src) globalImageCache.add(src);
+          if (resolvedSrc) globalImageCache.add(resolvedSrc);
           setStatus('loaded');
           props.onLoad?.(e);
         }}

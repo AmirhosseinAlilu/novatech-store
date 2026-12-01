@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { cn } from '@/lib/cn';
 import { useProducts, useProductFilters, productKeys } from '../queries';
 import { productsApi } from '../api';
@@ -37,7 +37,10 @@ export function ProductListingView({ scope, category }: Props) {
   const { filters, queryParams, setFilter, toggleAttrValue, clearAll, activeChips } = useUrlFilters();
 
   // Category is part of the query, not a free param — the scope decides it.
-  const params = scope === 'category' && category ? { ...queryParams, category } : queryParams;
+  const params = useMemo(
+    () => (scope === 'category' && category ? { ...queryParams, category } : queryParams),
+    [scope, category, queryParams],
+  );
 
   const { data, isPending, isError, isPlaceholderData, refetch } = useProducts(params);
   const { data: facets } = useProductFilters(params);
@@ -50,16 +53,19 @@ export function ProductListingView({ scope, category }: Props) {
     }
   }, [filters.page]);
 
-  // Intelligent prefetching: fetch next page in background so pagination clicks are instantaneous
+  // Deferred background prefetch: fetch next page shortly after page 1 settles
+  // so pagination feels instant without starving initial grid/image bandwidth.
   useEffect(() => {
-    if (data && data.meta.current_page < data.meta.last_page) {
-      const nextPage = data.meta.current_page + 1;
+    if (!data || data.meta.current_page >= data.meta.last_page) return;
+    const nextPage = data.meta.current_page + 1;
+    const timer = window.setTimeout(() => {
       queryClient.prefetchQuery({
         queryKey: productKeys.list({ ...params, page: nextPage }),
         queryFn: () => productsApi.list({ ...params, page: nextPage }),
         staleTime: 5 * 60_000,
       });
-    }
+    }, 600);
+    return () => window.clearTimeout(timer);
   }, [data, params]);
 
   const showSkeleton = isPending;

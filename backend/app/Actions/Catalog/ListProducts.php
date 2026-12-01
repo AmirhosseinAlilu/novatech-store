@@ -93,6 +93,20 @@ final class ListProducts
     }
 
     /**
+     * Execute the listing query directly without caching the Eloquent paginator.
+     *
+     * Used by controllers that cache the already-resolved JSON payload so warm
+     * hits skip Eloquent model hydration and API Resource transformation.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return LengthAwarePaginator<int, Product>
+     */
+    public function executeUncached(array $filters): LengthAwarePaginator
+    {
+        return $this->runQuery($filters);
+    }
+
+    /**
      * The canonical cache key for a filter set.
      *
      * Order does not matter — `?brand=a&category=b` and `?category=b&brand=a`
@@ -122,6 +136,16 @@ final class ListProducts
         ksort($canonical);
 
         return 'products:list:'.md5((string) json_encode($canonical));
+    }
+
+    /**
+     * Cache key for pre-serialized HTTP listing payloads.
+     *
+     * @param  array<string, mixed>  $filters
+     */
+    public function httpCacheKey(array $filters): string
+    {
+        return 'http:'.$this->cacheKey($filters);
     }
 
     /**

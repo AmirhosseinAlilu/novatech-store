@@ -21,6 +21,7 @@
 |
 */
 
+use App\Models\Cart;
 use App\Models\Orders\Order;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -35,7 +36,15 @@ it('only one of two racing checkouts wins the last unit', function () {
         $this->markTestSkipped('Set CHECKOUT_CONCURRENCY=1 to run the real two-process race.');
     }
 
-    // This test writes fixture rows and commits them, so it owns cleanup.
+    // This test writes fixture rows and commits them, so it owns full cleanup
+    // across every table touched by setup, checkout, observers, and child processes.
+    $existingProvinceIds = DB::table('provinces')->pluck('id')->all();
+    $existingCityIds = DB::table('cities')->pluck('id')->all();
+    $existingShippingIds = DB::table('shipping_methods')->pluck('id')->all();
+    $existingCouponIds = DB::table('coupons')->pluck('id')->all();
+
+    $product = null;
+    $variant = null;
     $createdUserIds = [];
     $createdOrderIds = [];
 
@@ -50,7 +59,7 @@ it('only one of two racing checkouts wins the last unit', function () {
         $a2 = checkoutAddress($u2);
 
         foreach ([$u1, $u2] as $u) {
-            $cart = \App\Models\Cart::create(['user_id' => $u->id]);
+            $cart = Cart::create(['user_id' => $u->id]);
             $cart->items()->create(['variant_id' => $variant->id, 'quantity' => 1, 'price_at_add' => 1_000_000]);
         }
 
@@ -93,11 +102,13 @@ it('only one of two racing checkouts wins the last unit', function () {
         $env = [
             'APP_ENV' => 'testing',
             'DB_CONNECTION' => 'mysql',
-            'DB_HOST' => env('DB_HOST', '127.0.0.1'),
-            'DB_PORT' => env('DB_PORT', '3307'),
-            'DB_DATABASE' => env('DB_DATABASE', 'shop_testing'),
-            'DB_USERNAME' => env('DB_USERNAME', 'root'),
-            'DB_PASSWORD' => env('DB_PASSWORD', ''),
+            'DB_HOST' => (string) config('database.connections.mysql.host', '127.0.0.1'),
+            'DB_PORT' => (string) config('database.connections.mysql.port', '3306'),
+            'DB_DATABASE' => (string) config('database.connections.mysql.database', 'shop_testing'),
+            'DB_USERNAME' => (string) config('database.connections.mysql.username', 'root'),
+            'DB_PASSWORD' => (string) config('database.connections.mysql.password', ''),
+            'BCRYPT_ROUNDS' => '4',
+            'SEARCH_ENGINE' => 'database',
             'CACHE_STORE' => 'array',
             'SESSION_DRIVER' => 'array',
             'QUEUE_CONNECTION' => 'sync',
@@ -107,8 +118,8 @@ it('only one of two racing checkouts wins the last unit', function () {
             'WINDIR' => getenv('WINDIR'),
         ];
 
-        $p1 = new Process(['php', $scriptPath, $u1->id, (string) Str::uuid()], base_path(), $env, null, 60);
-        $p2 = new Process(['php', $scriptPath, $u2->id, (string) Str::uuid()], base_path(), $env, null, 60);
+        $p1 = new Process([PHP_BINARY, $scriptPath, $u1->id, (string) Str::uuid()], base_path(), $env, null, 60);
+        $p2 = new Process([PHP_BINARY, $scriptPath, $u2->id, (string) Str::uuid()], base_path(), $env, null, 60);
 
         $p1->start();
         $p2->start();
@@ -126,17 +137,79 @@ it('only one of two racing checkouts wins the last unit', function () {
         expect(Order::count())->toBe(1)
             ->and($variant->refresh()->reserved)->toBe(1);
     } finally {
-        // Clean up committed fixture rows — the outer transaction only
-        // covers what runs after our commit.
-        if ($createdOrderIds !== []) {
-            DB::rollBack(); // undo anything the post-commit tx wrote
-            \App\Models\Orders\Order::whereIn('id', $createdOrderIds)->delete();
-            \App\Models\Cart::whereIn('user_id', $createdUserIds)->delete();
-            \App\Models\Address::whereIn('user_id', $createdUserIds)->delete();
-            User::whereIn('id', $createdUserIds)->delete();
-            $variant?->delete();
-            $product?->delete();
-            DB::beginTransaction();
+        // Undo the post-commit transaction we opened for RefreshDatabase's
+        // teardown so hard deletes execute directly and leave shop_testing clean.
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
         }
+
+        $orderIdsToDelete = $createdOrderIds;
+        if ($createdUserIds !== []) {
+            $orderIdsToDelete = array_values(array_unique(array_merge(
+                $orderIdsToDelete,
+                DB::table('orders')->whereIn('user_id', $createdUserIds)->pluck('id')->all(),
+            )));
+            DB::table('notifications')
+                ->where('notifiable_type', User::class)
+                ->whereIn('notifiable_id', $createdUserIds)
+                ->delete();
+        }
+
+        if ($variant !== null) {
+            DB::table('inventory_transactions')->where('variant_id', $variant->id)->delete();
+        }
+
+        if ($orderIdsToDelete !== []) {
+            DB::table('order_items')->whereIn('order_id', $orderIdsToDelete)->delete();
+            DB::table('orders')->whereIn('id', $orderIdsToDelete)->delete();
+        }
+
+        if ($createdUserIds !== []) {
+            $cartIds = DB::table('carts')->whereIn('user_id', $createdUserIds)->pluck('id')->all();
+            if ($cartIds !== []) {
+                DB::table('cart_items')->whereIn('cart_id', $cartIds)->delete();
+            }
+            DB::table('carts')->whereIn('user_id', $createdUserIds)->delete();
+            DB::table('addresses')->whereIn('user_id', $createdUserIds)->delete();
+            DB::table('users')->whereIn('id', $createdUserIds)->delete();
+        }
+
+        if ($variant !== null) {
+            DB::table('product_variants')->where('id', $variant->id)->delete();
+        }
+
+        if ($product !== null) {
+            DB::table('search_index_outbox')
+                ->whereIn('entity', ['product', 'products'])
+                ->where('entity_id', $product->id)
+                ->delete();
+            DB::table('products')->where('id', $product->id)->delete();
+        }
+
+        $newShippingIds = DB::table('shipping_methods')->whereNotIn('id', $existingShippingIds)->pluck('id')->all();
+        $newProvinceIds = DB::table('provinces')->whereNotIn('id', $existingProvinceIds)->pluck('id')->all();
+        $newCityIds = DB::table('cities')->whereNotIn('id', $existingCityIds)->pluck('id')->all();
+        $newCouponIds = DB::table('coupons')->whereNotIn('id', $existingCouponIds)->pluck('id')->all();
+
+        if ($newShippingIds !== [] || $newProvinceIds !== []) {
+            DB::table('province_shipping_method')
+                ->when($newShippingIds !== [], fn ($q) => $q->orWhereIn('shipping_method_id', $newShippingIds))
+                ->when($newProvinceIds !== [], fn ($q) => $q->orWhereIn('province_id', $newProvinceIds))
+                ->delete();
+        }
+        if ($newCityIds !== []) {
+            DB::table('cities')->whereIn('id', $newCityIds)->delete();
+        }
+        if ($newProvinceIds !== []) {
+            DB::table('provinces')->whereIn('id', $newProvinceIds)->delete();
+        }
+        if ($newShippingIds !== []) {
+            DB::table('shipping_methods')->whereIn('id', $newShippingIds)->delete();
+        }
+        if ($newCouponIds !== []) {
+            DB::table('coupons')->whereIn('id', $newCouponIds)->delete();
+        }
+
+        DB::beginTransaction();
     }
 });

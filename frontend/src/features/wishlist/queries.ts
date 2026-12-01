@@ -32,8 +32,17 @@ export function useWishlistIds() {
  * Whether a product is already saved.
  */
 export function useIsWishlisted(productId: number): boolean {
-  const { data } = useWishlistIds();
-  return data?.product_ids.includes(productId) ?? false;
+  const { data: user } = useCurrentUser();
+
+  const { data } = useQuery<{ product_ids: number[] }, ApiError, boolean>({
+    queryKey: wishlistKeys.ids(),
+    queryFn: wishlistApi.ids,
+    enabled: !!user,
+    staleTime: 5 * 60_000,
+    select: (res) => res.product_ids.includes(productId),
+  });
+
+  return data ?? false;
 }
 
 /**

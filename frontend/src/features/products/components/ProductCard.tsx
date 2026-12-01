@@ -8,10 +8,10 @@ import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { paths } from '@/routes/paths';
 import { useCurrentUser } from '@/features/auth/queries';
-import { useWishlistIds, useToggleWishlist } from '@/features/wishlist/queries';
+import { useIsWishlisted, useToggleWishlist } from '@/features/wishlist/queries';
 import { useCompareStore } from '@/stores/compareStore';
 import { toastStore } from '@/stores/toastStore';
-import { useAddToCart, useCart } from '@/features/cart/queries';
+import { useAddToCart, useCartItemQuantity } from '@/features/cart/queries';
 import { productKeys } from '../queries';
 import { productsApi } from '../api';
 import { queryClient } from '@/lib/queryClient';
@@ -39,21 +39,13 @@ interface Props {
 
 export const ProductCard = memo(function ProductCard({ product, eager = false }: Props) {
   const { data: user } = useCurrentUser();
-  const { data: wishlistIds } = useWishlistIds();
+  const wishlisted = useIsWishlisted(product.id);
   const toggleWishlist = useToggleWishlist();
-  const compare = useCompareStore((s) => s);
-  const { data: cartData } = useCart();
+  const isCompared = useCompareStore((s) => s.items.some((i) => i.productId === product.id));
+  const inCartQuantity = useCartItemQuantity(product.default_variant_id);
   const addToCart = useAddToCart();
   const navigate = useNavigate();
   const outOfStock = product.in_stock === false;
-
-  const wishlisted = wishlistIds?.product_ids.includes(product.id) ?? false;
-
-  const cartLines = cartData?.data?.lines ?? [];
-  const cartItem = product.default_variant_id
-    ? cartLines.find((l) => l.variant_id === product.default_variant_id)
-    : null;
-  const inCartQuantity = cartItem?.quantity ?? 0;
 
   const onQuickAddToCart = (event: React.MouseEvent) => {
     event.preventDefault();
@@ -90,11 +82,12 @@ export const ProductCard = memo(function ProductCard({ product, eager = false }:
     event.preventDefault();
     event.stopPropagation();
     const categoryId = product.category?.id ?? null;
-    const result = compare.addOrReplace({ productId: product.id, categoryId }, false);
+    const compareState = useCompareStore.getState();
+    const result = compareState.addOrReplace({ productId: product.id, categoryId }, false);
     if (!result.ok && result.needsConfirm) {
       toastStore.getState().info('Your compare list contains products from another category. Replace list?');
-      compare.clear();
-      compare.add({ productId: product.id, categoryId });
+      compareState.clear();
+      compareState.add({ productId: product.id, categoryId });
     }
   };
 
@@ -107,11 +100,14 @@ export const ProductCard = memo(function ProductCard({ product, eager = false }:
   const hasRating = Boolean(product.rating.average !== null && product.rating.average > 0);
 
   const onPrefetch = () => {
-    queryClient.prefetchQuery({
-      queryKey: productKeys.detail(product.slug),
-      queryFn: () => productsApi.detail(product.slug),
-      staleTime: 5 * 60_000,
-    });
+    const key = productKeys.detail(product.slug);
+    if (!queryClient.getQueryData(key)) {
+      queryClient.prefetchQuery({
+        queryKey: key,
+        queryFn: () => productsApi.detail(product.slug),
+        staleTime: 5 * 60_000,
+      });
+    }
     if (product.primary_image?.url) {
       preloadImage(product.primary_image.url);
     }
@@ -239,7 +235,7 @@ export const ProductCard = memo(function ProductCard({ product, eager = false }:
                 aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
                 aria-pressed={wishlisted}
                 className={cn(
-                  'flex size-8 items-center justify-center rounded-full bg-white/90 shadow-md backdrop-blur-sm transition-colors',
+                  'flex size-8 items-center justify-center rounded-full bg-white/95 shadow-sm transition-colors',
                   wishlisted ? 'text-danger-600' : 'text-neutral-500 hover:text-danger-500',
                 )}
               >
@@ -251,14 +247,14 @@ export const ProductCard = memo(function ProductCard({ product, eager = false }:
               <button
                 type="button"
                 onClick={onCompare}
-                aria-label={compare.has(product.id) ? 'Remove from compare' : 'Add to compare'}
-                aria-pressed={compare.has(product.id)}
+                aria-label={isCompared ? 'Remove from compare' : 'Add to compare'}
+                aria-pressed={isCompared}
                 className={cn(
-                  'flex size-8 items-center justify-center rounded-full bg-white/90 shadow-md backdrop-blur-sm transition-colors',
-                  compare.has(product.id) ? 'text-brand-600' : 'text-neutral-500 hover:text-brand-500',
+                  'flex size-8 items-center justify-center rounded-full bg-white/95 shadow-sm transition-colors',
+                  isCompared ? 'text-brand-600' : 'text-neutral-500 hover:text-brand-500',
                 )}
               >
-                <Scale className={cn('size-4', compare.has(product.id) && 'fill-current')} aria-hidden="true" />
+                <Scale className={cn('size-4', isCompared && 'fill-current')} aria-hidden="true" />
               </button>
             )}
           </div>

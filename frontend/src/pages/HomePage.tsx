@@ -24,8 +24,8 @@ import { useRef } from 'react';
  */
 export default function HomePage() {
   const { data: categories, isPending: categoriesPending } = useCategoryTree();
-  const { data: discounted } = useProducts({ min_discount: 1, sort: 'biggest_discount', per_page: 12 });
-  const { data: popular } = useProducts({ sort: 'popular', per_page: 12 });
+  const { data: discounted, isPending: discountedPending } = useProducts({ min_discount: 1, sort: 'biggest_discount', per_page: 8 });
+  const { data: popular, isPending: popularPending } = useProducts({ sort: 'popular', per_page: 8 });
 
   return (
     <>
@@ -39,7 +39,9 @@ export default function HomePage() {
         ) : null}
 
         {/* Discounted */}
-        {discounted?.data && discounted.data.length > 0 && (
+        {discountedPending && !discounted ? (
+          <ProductRowSkeleton />
+        ) : discounted?.data && discounted.data.length > 0 ? (
           <ProductRow title="Special Deals" href={`${paths.products()}?sort=biggest_discount`}>
             {discounted.data.map((product, i) => (
               <div key={product.id} className="w-56 sm:w-64 shrink-0 snap-start flex flex-col h-full">
@@ -47,18 +49,20 @@ export default function HomePage() {
               </div>
             ))}
           </ProductRow>
-        )}
+        ) : null}
 
         {/* Popular */}
-        {popular?.data && popular.data.length > 0 && (
+        {popularPending && !popular ? (
+          <ProductRowSkeleton />
+        ) : popular?.data && popular.data.length > 0 ? (
           <ProductRow title="Best Sellers" href={`${paths.products()}?sort=popular`}>
-            {popular.data.map((product, i) => (
+            {popular.data.map((product) => (
               <div key={product.id} className="w-56 sm:w-64 shrink-0 snap-start flex flex-col h-full">
-                <ProductCard product={product} eager={i < 4} />
+                <ProductCard product={product} />
               </div>
             ))}
           </ProductRow>
-        )}
+        ) : null}
 
         {/* Newest (Viewport Lazy) */}
         <LazyProductSection
@@ -81,6 +85,25 @@ export default function HomePage() {
   );
 }
 
+function ProductRowSkeleton() {
+  return (
+    <Container>
+      <div className="flex flex-col gap-4">
+        <Skeleton className="h-7 w-44" />
+        <div className="flex gap-4 overflow-hidden">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div key={i} className="w-56 sm:w-64 shrink-0 flex flex-col gap-2">
+              <Skeleton className="aspect-square w-full rounded-xl" />
+              <Skeleton className="h-4 w-3/4 rounded" />
+              <Skeleton className="h-4 w-1/2 rounded" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </Container>
+  );
+}
+
 function LazyProductSection({
   title,
   href,
@@ -90,16 +113,16 @@ function LazyProductSection({
   href: string;
   sort: string;
 }) {
-  const { ref, inView } = useInView<HTMLDivElement>({ rootMargin: '600px' });
-  const { data, isPending } = useProducts({ sort, per_page: 12 }, { enabled: inView });
+  const { ref, inView } = useInView<HTMLDivElement>({ rootMargin: '200px' });
+  const { data, isPending } = useProducts({ sort, per_page: 8 }, { enabled: inView });
 
   return (
-    <div ref={ref}>
+    <div ref={ref} className="min-h-[300px]">
       {data?.data && data.data.length > 0 ? (
         <ProductRow title={title} href={href}>
-          {data.data.map((product, i) => (
+          {data.data.map((product) => (
             <div key={product.id} className="w-56 sm:w-64 shrink-0 snap-start flex flex-col h-full">
-              <ProductCard product={product} eager={i < 4} />
+              <ProductCard product={product} />
             </div>
           ))}
         </ProductRow>
@@ -126,11 +149,11 @@ function LazyProductSection({
 }
 
 function LazyBlogSection() {
-  const { ref, inView } = useInView<HTMLDivElement>({ rootMargin: '600px' });
+  const { ref, inView } = useInView<HTMLDivElement>({ rootMargin: '200px' });
   const { data: blogPosts, isPending } = useBlogPosts({ per_page: 3 }, { enabled: inView });
 
   return (
-    <div ref={ref}>
+    <div ref={ref} className="min-h-[260px]">
       {blogPosts?.items && blogPosts.items.length > 0 ? (
         <Container>
           <div className="flex items-center justify-between mb-6">

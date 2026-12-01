@@ -14,6 +14,8 @@ final class SearchEngineManager implements ProductSearchEngine
 {
     private ?string $activeEngine = null;
 
+    private ?bool $settingEnabledMemo = null;
+
     public function __construct(
         private readonly MeilisearchProductSearchEngine $meili,
         private readonly DatabaseProductSearchEngine $database,
@@ -29,12 +31,15 @@ final class SearchEngineManager implements ProductSearchEngine
             return false;
         }
 
-        $enabledSetting = Cache::remember('setting:search.meilisearch_enabled', 60, function () {
-            $row = Setting::query()->find('search.meilisearch_enabled');
-            return $row ? (bool) $row->value : true;
-        });
+        if ($this->settingEnabledMemo === null) {
+            $this->settingEnabledMemo = (bool) Cache::remember('setting:search.meilisearch_enabled', 60, function () {
+                $row = Setting::query()->find('search.meilisearch_enabled');
 
-        if (! $enabledSetting) {
+                return $row ? (bool) $row->value : true;
+            });
+        }
+
+        if (! $this->settingEnabledMemo) {
             return false;
         }
 

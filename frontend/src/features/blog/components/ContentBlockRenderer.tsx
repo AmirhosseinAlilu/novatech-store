@@ -1,4 +1,5 @@
 import React from 'react';
+import { resolveMediaUrl } from '@/lib/media';
 import type { ContentBlock } from '../types';
 
 interface ContentBlockRendererProps {
@@ -106,7 +107,7 @@ export const ContentBlockRenderer: React.FC<ContentBlockRendererProps> = ({ bloc
             return (
               <figure key={idx} className="my-6">
                 <img
-                  src={url}
+                  src={resolveMediaUrl(url)}
                   alt={alt}
                   loading="lazy"
                   className="w-full rounded-2xl object-cover max-h-[500px] border border-neutral-100 shadow-sm"

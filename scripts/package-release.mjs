@@ -67,13 +67,19 @@ if (fs.existsSync(stagingDir)) {
 fs.mkdirSync(stagingDir, { recursive: true });
 
 // 5. Build and verify frontend
+const prodBuildEnv = {
+  ...process.env,
+  VITE_DEMO_MODE: 'false',
+  VITE_ENABLE_MOCK_PAYMENT: 'false',
+};
+
 if (!args.includes('--skip-build')) {
   console.log('⏳ Building and checking frontend production bundle...');
-  execSync('npm run build', { cwd: path.join(rootDir, 'frontend'), stdio: 'pipe' });
-  execSync('node scripts/check-dist.mjs', { cwd: rootDir, stdio: 'inherit' });
+  execSync('npm run build', { cwd: path.join(rootDir, 'frontend'), stdio: 'pipe', env: prodBuildEnv });
+  execSync('node scripts/check-dist.mjs', { cwd: rootDir, stdio: 'inherit', env: prodBuildEnv });
 } else {
   console.log('⚡ Skipping frontend build (--skip-build specified). Verifying existing bundle...');
-  execSync('node scripts/check-dist.mjs', { cwd: rootDir, stdio: 'inherit' });
+  execSync('node scripts/check-dist.mjs', { cwd: rootDir, stdio: 'inherit', env: prodBuildEnv });
 }
 
 // 6. Explicit file copy lists

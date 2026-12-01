@@ -1,7 +1,70 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
-import path from 'path';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const MIME_BY_EXT: Record<string, string> = {
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+  '.svg': 'image/svg+xml',
+};
+
+/**
+ * Serve `/storage/*` assets straight from `backend/storage/app/public` in dev
+ * so parallel product/blog image loads never queue behind single-worker PHP.
+ */
+function devLocalStoragePlugin(): Plugin {
+  const storageRoot = path.resolve(__dirname, '../backend/storage/app/public');
+  return {
+    name: 'dev-local-storage-assets',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/storage', (req, res, next) => {
+        if (req.method !== 'GET' && req.method !== 'HEAD') {
+          next();
+          return;
+        }
+
+        const rawPath = (req.url ?? '/').split('?')[0] ?? '/';
+        let decodedPath: string;
+        try {
+          decodedPath = decodeURIComponent(rawPath);
+        } catch {
+          next();
+          return;
+        }
+
+        const relative = decodedPath.replace(/^\/+/, '');
+        const resolved = path.resolve(storageRoot, relative);
+        if (!resolved.startsWith(storageRoot + path.sep)) {
+          next();
+          return;
+        }
+
+        fs.stat(resolved, (err, stats) => {
+          if (err || !stats.isFile()) {
+            next();
+            return;
+          }
+          const ext = path.extname(resolved).toLowerCase();
+          res.setHeader('Content-Type', MIME_BY_EXT[ext] ?? 'application/octet-stream');
+          res.setHeader('Content-Length', String(stats.size));
+          res.setHeader('Cache-Control', 'public, max-age=3600');
+          if (req.method === 'HEAD') {
+            res.statusCode = 200;
+            res.end();
+            return;
+          }
+          fs.createReadStream(resolved).pipe(res);
+        });
+      });
+    },
+  };
+}
 
 export default defineConfig(({ mode }) => {
   const isE2E = mode === 'e2e' || process.env.VITE_APP_ENV === 'e2e';
@@ -50,7 +113,7 @@ export default defineConfig(({ mode }) => {
   };
 
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [devLocalStoragePlugin(), react(), tailwindcss()],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, './src'),
@@ -63,6 +126,22 @@ export default defineConfig(({ mode }) => {
     preview: {
       port: 4173,
       proxy: proxyConfig,
+    },
+    optimizeDeps: {
+      include: [
+        'react',
+        'react-dom',
+        'react-router',
+        '@tanstack/react-query',
+        'axios',
+        'zustand',
+        'react-hook-form',
+        '@hookform/resolvers/zod',
+        'zod',
+        'lucide-react',
+        'clsx',
+        'tailwind-merge',
+      ],
     },
     build: {
       rollupOptions: {
@@ -78,10 +157,11 @@ export default defineConfig(({ mode }) => {
     test: {
       globals: true,
       environment: 'jsdom',
+      pool: 'vmThreads',
       setupFiles: ['./src/test/setup.ts'],
       include: ['src/**/*.{test,spec}.{ts,tsx}'],
       exclude: ['e2e/**', 'node_modules/**', 'dist/**', 'dist-e2e/**'],
-      css: true,
+      css: false,
       passWithNoTests: false,
       restoreMocks: true,
       unstubGlobals: true,

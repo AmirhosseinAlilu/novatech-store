@@ -58,7 +58,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           aria-hidden="true"
         />
       )}
-      <span className={loading ? 'opacity-70' : ''}>{children}</span>
+      <span className={cn('inline-flex items-center justify-center gap-2', loading && 'opacity-70')}>
+        {children}
+      </span>
     </button>
   ),
 );

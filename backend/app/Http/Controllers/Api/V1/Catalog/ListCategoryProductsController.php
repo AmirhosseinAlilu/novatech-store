@@ -8,6 +8,7 @@ use App\Http\Requests\Catalog\ListProductsRequest;
 use App\Http\Resources\ProductCardResource;
 use App\Models\Category;
 use App\Support\ApiResponse;
+use App\Support\CacheVersion;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -29,19 +30,47 @@ final class ListCategoryProductsController extends Controller
         ListProductsRequest $request,
         ListProducts $listProducts,
     ): JsonResponse {
-        $category = Category::query()
-            ->active()
-            ->where('slug', $slug)
-            ->firstOrFail();
-
         $validated = $request->validated();
-        $validated['category'] = $category->slug;
 
-        $page = $listProducts->execute($validated);
+        if (! empty($validated['q'])) {
+            $category = Category::query()
+                ->active()
+                ->where('slug', $slug)
+                ->firstOrFail();
 
-        return ApiResponse::success(
-            ProductCardResource::collection($page),
-            ApiResponse::paginationMeta($page),
-        );
+            $validated['category'] = $category->slug;
+            $page = $listProducts->executeUncached($validated);
+
+            return ApiResponse::success(
+                ProductCardResource::collection($page),
+                ApiResponse::paginationMeta($page),
+            );
+        }
+
+        $cacheFilters = array_merge($validated, ['category' => $slug]);
+        $payload = CacheVersion::remember('catalog', 'cat:'.$listProducts->httpCacheKey($cacheFilters), function () use ($slug, $validated, $listProducts, $request): ?array {
+            $category = Category::query()
+                ->active()
+                ->where('slug', $slug)
+                ->first();
+
+            if ($category === null) {
+                return null;
+            }
+
+            $validated['category'] = $category->slug;
+            $page = $listProducts->executeUncached($validated);
+
+            return [
+                'data' => ProductCardResource::collection($page)->resolve($request),
+                'meta' => ApiResponse::paginationMeta($page),
+            ];
+        });
+
+        if ($payload === null) {
+            abort(404);
+        }
+
+        return ApiResponse::success($payload['data'], $payload['meta']);
     }
 }

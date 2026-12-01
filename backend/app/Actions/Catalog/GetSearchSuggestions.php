@@ -5,6 +5,7 @@ namespace App\Actions\Catalog;
 use App\Contracts\ProductSearchEngine;
 use App\Models\Product;
 use App\Models\SearchTerm;
+use App\Support\CacheVersion;
 use App\Support\TextNormalizer;
 use Illuminate\Support\Collection;
 
@@ -31,10 +32,32 @@ final class GetSearchSuggestions
      */
     public function execute(string $term): array
     {
+        $normalised = TextNormalizer::normalise($term);
+        if ($normalised === '') {
+            return [
+                'products' => collect(),
+                'taxonomy' => collect(),
+                'popular' => collect(),
+            ];
+        }
+
+        $hash = md5($normalised);
+
+        $catalogHits = CacheVersion::remember('catalog', "suggestions:cat:{$hash}", function () use ($term): array {
+            return [
+                'products' => $this->products($term),
+                'taxonomy' => $this->engine->suggestTaxonomy($term),
+            ];
+        }, 300);
+
+        $popular = CacheVersion::remember('search', "suggestions:pop:{$hash}", function () use ($term): Collection {
+            return $this->popularTerms($term);
+        }, 60);
+
         return [
-            'products' => $this->products($term),
-            'taxonomy' => $this->engine->suggestTaxonomy($term),
-            'popular' => $this->popularTerms($term),
+            'products' => $catalogHits['products'],
+            'taxonomy' => $catalogHits['taxonomy'],
+            'popular' => $popular,
         ];
     }
 
