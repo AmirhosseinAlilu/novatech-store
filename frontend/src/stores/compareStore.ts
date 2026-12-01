@@ -23,8 +23,14 @@ const itemSchema = z.object({
   categoryId: z.number().int().min(1).nullable(),
 });
 
+const previewSchema = z.object({
+  name: z.string(),
+  imageUrl: z.string().nullable(),
+});
+
 const storeSchema = z.object({
   items: z.array(itemSchema).max(MAX_ITEMS),
+  previews: z.record(z.string(), previewSchema).optional(),
 });
 
 export const COMPARE_KEY = 'shop:compare:v1';
@@ -34,12 +40,19 @@ interface CompareItem {
   categoryId: number | null;
 }
 
+export interface ComparePreview {
+  name: string;
+  imageUrl: string | null;
+}
+
 interface CompareState {
   items: CompareItem[];
   categoryId: number | null;
+  previews: Record<number, ComparePreview>;
 
   add: (item: CompareItem) => boolean;
   addOrReplace: (item: CompareItem, replace: boolean) => { ok: boolean; needsConfirm: boolean };
+  setPreview: (productId: number, preview: ComparePreview) => void;
   remove: (productId: number) => void;
   clear: () => void;
   count: () => number;
@@ -52,6 +65,7 @@ export const useCompareStore = create<CompareState>()(
     (set, get) => ({
       items: [],
       categoryId: null,
+      previews: {},
 
       add: (item) => {
         const state = get();
@@ -94,16 +108,23 @@ export const useCompareStore = create<CompareState>()(
         return { ok: false, needsConfirm: true };
       },
 
+      setPreview: (productId, preview) =>
+        set((state) => ({
+          previews: { ...state.previews, [productId]: preview },
+        })),
+
       remove: (productId) =>
         set((state) => {
           const next = state.items.filter((i) => i.productId !== productId);
+          const { [productId]: _removed, ...restPreviews } = state.previews;
           return {
             items: next,
             categoryId: next.length === 0 ? null : state.categoryId,
+            previews: next.length === 0 ? {} : restPreviews,
           };
         }),
 
-      clear: () => set({ items: [], categoryId: null }),
+      clear: () => set({ items: [], categoryId: null, previews: {} }),
 
       count: () => get().items.length,
 
@@ -121,7 +142,21 @@ export const useCompareStore = create<CompareState>()(
         if (!parsed.success) {
           return current;
         }
-        return { ...current, ...parsed.data, items: parsed.data.items.slice(0, MAX_ITEMS) };
+        const rawPreviews = parsed.data.previews ?? {};
+        const previews: Record<number, ComparePreview> = {};
+        for (const [key, val] of Object.entries(rawPreviews)) {
+          const id = Number(key);
+          if (Number.isInteger(id) && id > 0) {
+            previews[id] = val;
+          }
+        }
+        const items = parsed.data.items.slice(0, MAX_ITEMS);
+        return {
+          ...current,
+          items,
+          categoryId: items[0]?.categoryId ?? null,
+          previews,
+        };
       },
     },
   ),

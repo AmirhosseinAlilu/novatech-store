@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api\V1\Wishlist;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ProductCardResource;
-use App\Models\WishlistItem;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -38,12 +37,7 @@ final class ListWishlistController extends Controller
 
         return ApiResponse::success(
             ProductCardResource::collection($items->pluck('product')),
-            \App\Support\ApiResponse::paginationMeta($items),
-        );
-
-        return ApiResponse::success(
-            ProductCardResource::collection($items->pluck('product')),
-            \App\Support\ApiResponse::paginationMeta($items),
+            ApiResponse::paginationMeta($items),
         );
     }
 }

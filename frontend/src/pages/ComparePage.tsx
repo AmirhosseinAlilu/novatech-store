@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useCompareMatrix } from '@/features/compare/queries';
 import { useCompareStore } from '@/stores/compareStore';
 import { Seo } from '@/components/common/Seo';
@@ -41,7 +41,7 @@ export default function ComparePage() {
   // Prune stale ids — a product that named nothing is still in the store,
   // and the table should not hold a column for it.
   const missingIds = (data?.meta as { missing_ids?: number[] } | undefined)?.missing_ids;
-  useMemo(() => {
+  useEffect(() => {
     if (missingIds && missingIds.length > 0) {
       for (const id of missingIds) {
         remove(id);

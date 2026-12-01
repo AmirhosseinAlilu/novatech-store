@@ -1,14 +1,16 @@
-import { Bell, LogOut, Menu, ShoppingCart, User } from 'lucide-react';
+import { Bell, Heart, LogOut, Menu, ShoppingCart, User } from 'lucide-react';
 import { Link } from 'react-router';
 import { useCurrentUser, useLogout } from '@/features/auth/queries';
 import { paths } from '@/routes/paths';
-import { NAV_ITEMS } from '@/constants';
+import { FEATURES, NAV_ITEMS } from '@/constants';
 import { env } from '@/lib/env';
 import { Container } from './Container';
+import { BrandLogo } from '@/components/common/BrandLogo';
 import { IconButton } from '@/components/ui/IconButton';
 import { SearchBox } from '@/features/search/SearchBox';
 import { CategoryMenu } from '@/features/categories/components/CategoryMenu';
 import { useCartCount } from '@/features/cart/queries';
+import { useWishlistIds } from '@/features/wishlist/queries';
 import { useUnreadCount } from '@/features/notifications/queries';
 import { formatNumber } from '@/lib/formatters';
 import { useState } from 'react';
@@ -20,6 +22,8 @@ export function Header() {
   const { data: user } = useCurrentUser();
   const logoutMutation = useLogout();
   const cartCount = useCartCount();
+  const { data: wishlistIds } = useWishlistIds();
+  const wishlistCount = user ? (wishlistIds?.product_ids.length ?? 0) : 0;
   const { data: unreadCount } = useUnreadCount();
   const [_mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -35,8 +39,9 @@ export function Header() {
             variant="ghost"
           />
 
-          <Link to={paths.home()} className="text-xl font-bold text-brand-700 shrink-0">
-            {env.VITE_APP_NAME}
+          <Link to={paths.home()} className="flex items-center gap-2.5 text-xl font-bold text-brand-700 shrink-0">
+            <BrandLogo className="size-8" />
+            <span>{env.VITE_APP_NAME}</span>
           </Link>
 
           <CategoryMenu />
@@ -58,6 +63,29 @@ export function Header() {
           </div>
 
           <div className="flex items-center gap-2">
+            {FEATURES.wishlist && (
+              <Link
+                to={paths.wishlist()}
+                aria-label={`Wishlist${wishlistCount > 0 ? `, ${wishlistCount} saved` : ''}`}
+                className="relative"
+              >
+                <IconButton
+                  icon={Heart}
+                  label="Wishlist"
+                  variant="ghost"
+                />
+                {wishlistCount > 0 && (
+                  <span
+                    className="absolute -top-1 -end-1 flex size-5 items-center justify-center rounded-full bg-danger-600 text-[10px] font-bold text-white"
+                    aria-hidden="true"
+                  >
+                    {formatNumber(Math.min(wishlistCount, 99))}
+                    {wishlistCount > 99 && '+'}
+                  </span>
+                )}
+              </Link>
+            )}
+
             <Link to={paths.cart()} aria-label={`Shopping cart, ${cartCount} items`} className="relative">
               <IconButton
                 icon={ShoppingCart}

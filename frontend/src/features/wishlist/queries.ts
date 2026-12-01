@@ -3,7 +3,8 @@ import { useCurrentUser } from '@/features/auth/queries';
 import { wishlistApi } from './api';
 import type { ApiResponse } from '@/types/api';
 import type { ProductCard } from '@/features/products/types';
-import { ApiError } from '@/lib/http';
+import { ApiError, getErrorMessage } from '@/lib/http';
+import { toastStore } from '@/stores/toastStore';
 
 /**
  * The wishlist's query surface.
@@ -82,17 +83,19 @@ export function useToggleWishlist() {
       queryClient.setQueryData<{ product_ids: number[] }>(wishlistKeys.ids(), (old) => ({
         product_ids: saved
           ? (old?.product_ids ?? []).filter((id) => id !== productId)
-          : [...(old?.product_ids ?? []), productId],
+          : Array.from(new Set([...(old?.product_ids ?? []), productId])),
       }));
       return { previous };
     },
-    onError: (_err, _vars, context) => {
+    onError: (err, _vars, context) => {
       if (context?.previous) {
         queryClient.setQueryData(wishlistKeys.ids(), context.previous);
       }
+      toastStore.getState().error(getErrorMessage(err));
     },
-    onSuccess: () => {
+    onSuccess: (_data, vars) => {
       queryClient.invalidateQueries({ queryKey: wishlistKeys.all });
+      toastStore.getState().success(vars.saved ? 'Removed from wishlist.' : 'Saved to wishlist.');
     },
   });
 }

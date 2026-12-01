@@ -1,4 +1,4 @@
-import { http } from '@/lib/http';
+import { http, requestWithCsrf } from '@/lib/http';
 import type { ProductCard } from '@/features/products/types';
 import type { ApiResponse } from '@/types/api';
 
@@ -11,8 +11,8 @@ export const wishlistApi = {
    */
   list: (page = 1) =>
     http
-      .get<{ data: ApiResponse<ProductCard[]> }>('/wishlist', { params: { page } })
-      .then((res) => res.data.data),
+      .get<ApiResponse<ProductCard[]>>('/wishlist', { params: { page } })
+      .then((res) => res.data),
 
   /**
    * The product ids only — the heart's state.
@@ -24,21 +24,31 @@ export const wishlistApi = {
    * Save a product.
    */
   add: (productId: number) =>
-    http.post<{ data: { product_ids: number[] } }>('/wishlist/items', { product_id: productId }).then((res) => res.data.data),
+    requestWithCsrf<{ data: { product_ids: number[] } }>({
+      method: 'POST',
+      url: '/wishlist/items',
+      data: { product_id: productId },
+    }).then((res) => res.data.data),
 
   /**
    * Forget a saved product.
    */
-  remove: (productId: number) => http.delete(`/wishlist/items/${productId}`).then(() => undefined),
+  remove: (productId: number) =>
+    requestWithCsrf({
+      method: 'DELETE',
+      url: `/wishlist/items/${productId}`,
+    }).then(() => undefined),
 
   /**
    * Move a saved product to the cart.
    */
   moveToCart: (productId: number, variantId?: number, quantity?: number) =>
-    http
-      .post(`/wishlist/items/${productId}/move-to-cart`, {
+    requestWithCsrf({
+      method: 'POST',
+      url: `/wishlist/items/${productId}/move-to-cart`,
+      data: {
         variant_id: variantId,
         quantity: quantity ?? 1,
-      })
-      .then(() => undefined),
+      },
+    }).then(() => undefined),
 };

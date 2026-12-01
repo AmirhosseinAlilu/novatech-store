@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useParams, useSearchParams } from 'react-router';
-import { ArrowRight, ImageOff, Minus, Plus, ShoppingCart, Trash2 } from 'lucide-react';
+import { useNavigate, useParams, useSearchParams } from 'react-router';
+import { ArrowRight, Heart, ImageOff, Minus, Plus, Scale, ShoppingCart, Trash2 } from 'lucide-react';
 import { useProduct, useRelatedProducts } from '@/features/products/queries';
+import { useCurrentUser } from '@/features/auth/queries';
+import { useIsWishlisted, useToggleWishlist } from '@/features/wishlist/queries';
+import { useCompareStore } from '@/stores/compareStore';
+import { FEATURES } from '@/constants';
 import {
   findMatchingVariant,
   hasVariantSelection,
@@ -23,6 +27,7 @@ import { Ltr } from '@/components/common/Ltr';
 import { NotFoundPage } from '@/pages/errors/NotFoundPage';
 import { ErrorState } from '@/components/common/ErrorState';
 import { ProductCard } from '@/features/products/components/ProductCard';
+import { toggleProductCompare } from '@/features/compare/queries';
 import { formatNumber, formatPrice } from '@/lib/formatters';
 import { cn } from '@/lib/cn';
 import { resolveMediaUrl } from '@/lib/media';
@@ -52,11 +57,18 @@ import { StockAlertModal } from '@/features/products/components/StockAlertModal'
  */
 export default function ProductDetailPage() {
   const { slug } = useParams<{ slug: string }>();
+  const navigate = useNavigate();
+  const { data: user } = useCurrentUser();
   const { data, isError, error, refetch } = useProduct(slug ?? '');
   const { data: related } = useRelatedProducts(slug ?? '');
   const [searchParams, setSearchParams] = useSearchParams();
 
   const product = data?.data;
+  const wishlisted = useIsWishlisted(product?.id ?? 0);
+  const toggleWishlist = useToggleWishlist();
+  const isCompared = useCompareStore((s) =>
+    product ? s.items.some((i) => i.productId === product.id) : false,
+  );
 
   // The selection the URL carries, or the product's default.
   const selection = useMemo<Selection>(() => {
@@ -141,10 +153,59 @@ export default function ProductDetailPage() {
 
           {/* Purchase panel — what the customer buys */}
           <div className="flex flex-col gap-4">
-            <div>
-              <h1 className="text-2xl font-bold">{product.name}</h1>
-              {product.brand && (
-                <p className="mt-1 text-sm text-neutral-500">{product.brand.name}</p>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h1 className="text-2xl font-bold">{product.name}</h1>
+                {product.brand && (
+                  <p className="mt-1 text-sm text-neutral-500">{product.brand.name}</p>
+                )}
+              </div>
+
+              {(FEATURES.wishlist || FEATURES.compare) && (
+                <div className="flex items-center gap-2 shrink-0">
+                  {FEATURES.wishlist && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!user) {
+                          toastStore.getState().info('Please sign in to save items to your wishlist.');
+                          navigate(`${paths.login()}?redirect=${encodeURIComponent(window.location.pathname)}`);
+                          return;
+                        }
+                        toggleWishlist.mutate({ productId: product.id, saved: wishlisted });
+                      }}
+                      aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+                      aria-pressed={wishlisted}
+                      className={cn(
+                        'inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer',
+                        wishlisted
+                          ? 'border-danger-200 bg-danger-50 text-danger-600'
+                          : 'border-neutral-200 bg-white text-neutral-700 hover:border-danger-200 hover:text-danger-600',
+                      )}
+                    >
+                      <Heart className={cn('size-4', wishlisted && 'fill-current')} aria-hidden="true" />
+                      <span>{wishlisted ? 'Saved' : 'Save'}</span>
+                    </button>
+                  )}
+
+                  {FEATURES.compare && (
+                    <button
+                      type="button"
+                      onClick={() => toggleProductCompare(product)}
+                      aria-label={isCompared ? 'Remove from compare' : 'Add to compare'}
+                      aria-pressed={isCompared}
+                      className={cn(
+                        'inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer',
+                        isCompared
+                          ? 'border-brand-600 bg-brand-600 text-white'
+                          : 'border-neutral-200 bg-white text-neutral-700 hover:border-brand-300 hover:text-brand-600',
+                      )}
+                    >
+                      <Scale className="size-4" aria-hidden="true" />
+                      <span>{isCompared ? 'Compared' : 'Compare'}</span>
+                    </button>
+                  )}
+                </div>
               )}
             </div>
 

@@ -9,6 +9,7 @@ import { Card } from '@/components/ui/Card';
 import { paths } from '@/routes/paths';
 import { useCurrentUser } from '@/features/auth/queries';
 import { useIsWishlisted, useToggleWishlist } from '@/features/wishlist/queries';
+import { toggleProductCompare } from '@/features/compare/queries';
 import { useCompareStore } from '@/stores/compareStore';
 import { toastStore } from '@/stores/toastStore';
 import { useAddToCart, useCartItemQuantity } from '@/features/cart/queries';
@@ -72,6 +73,7 @@ export const ProductCard = memo(function ProductCard({ product, eager = false }:
     event.preventDefault();
     event.stopPropagation();
     if (!user) {
+      toastStore.getState().info('Please sign in to save items to your wishlist.');
       navigate(`${paths.login()}?redirect=${encodeURIComponent(window.location.pathname)}`);
       return;
     }
@@ -81,14 +83,7 @@ export const ProductCard = memo(function ProductCard({ product, eager = false }:
   const onCompare = (event: React.MouseEvent) => {
     event.preventDefault();
     event.stopPropagation();
-    const categoryId = product.category?.id ?? null;
-    const compareState = useCompareStore.getState();
-    const result = compareState.addOrReplace({ productId: product.id, categoryId }, false);
-    if (!result.ok && result.needsConfirm) {
-      toastStore.getState().info('Your compare list contains products from another category. Replace list?');
-      compareState.clear();
-      compareState.add({ productId: product.id, categoryId });
-    }
+    toggleProductCompare(product);
   };
 
   const hasDiscount = Boolean(product.price.discount_percent && product.price.discount_percent > 0);
@@ -235,8 +230,10 @@ export const ProductCard = memo(function ProductCard({ product, eager = false }:
                 aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
                 aria-pressed={wishlisted}
                 className={cn(
-                  'flex size-8 items-center justify-center rounded-full bg-white/95 shadow-sm transition-colors',
-                  wishlisted ? 'text-danger-600' : 'text-neutral-500 hover:text-danger-500',
+                  'flex size-8 items-center justify-center rounded-full bg-white/95 shadow-sm transition-colors cursor-pointer',
+                  wishlisted
+                    ? 'text-danger-600 ring-1 ring-danger-200'
+                    : 'text-neutral-500 hover:text-danger-500',
                 )}
               >
                 <Heart className={cn('size-4', wishlisted && 'fill-current')} aria-hidden="true" />
@@ -250,11 +247,13 @@ export const ProductCard = memo(function ProductCard({ product, eager = false }:
                 aria-label={isCompared ? 'Remove from compare' : 'Add to compare'}
                 aria-pressed={isCompared}
                 className={cn(
-                  'flex size-8 items-center justify-center rounded-full bg-white/95 shadow-sm transition-colors',
-                  isCompared ? 'text-brand-600' : 'text-neutral-500 hover:text-brand-500',
+                  'flex size-8 items-center justify-center rounded-full shadow-sm transition-colors cursor-pointer',
+                  isCompared
+                    ? 'bg-brand-600 text-white'
+                    : 'bg-white/95 text-neutral-500 hover:text-brand-600',
                 )}
               >
-                <Scale className={cn('size-4', isCompared && 'fill-current')} aria-hidden="true" />
+                <Scale className="size-4" aria-hidden="true" />
               </button>
             )}
           </div>

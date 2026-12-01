@@ -1,5 +1,4 @@
-import { useNavigate } from 'react-router';
-import { useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useMoveToCart, useWishlist } from '@/features/wishlist/queries';
 import { Seo } from '@/components/common/Seo';
 import { Breadcrumb } from '@/components/common/Breadcrumb';
@@ -28,31 +27,29 @@ export default function WishlistPage() {
   const page = Number.parseInt(searchParams.get('page') ?? '1', 10) || 1;
   const { data, isPending, isError, refetch } = useWishlist(page);
   const moveToCart = useMoveToCart();
-  void moveToCart;
 
   const products = data?.data ?? [];
 
-  const onMoveToCart = (productId: number) => {
+  const onMoveToCart = (productId: number, productSlug: string) => {
     moveToCart.mutate(
       { productId },
       {
         onSuccess: () => {
-          toastStore.getState().success('Added to cart');
+          toastStore.getState().success('Moved item to your cart.');
         },
         onError: (error) => {
           // A multi-variant product needs the customer to pick first —
           // the detail page is the right place for that choice.
           if (error instanceof Error && 'status' in error && (error as { status?: number }).status === 422) {
-            toastStore.getState().info('Please choose a product variant first');
-            navigate(paths.product(String(productId)));
+            toastStore.getState().info('Please choose a product variant first.');
+            navigate(paths.product(productSlug));
           } else {
-            toastStore.getState().error('Failed to move item to cart');
+            toastStore.getState().error('Failed to move item to cart.');
           }
         },
       },
     );
   };
-  void onMoveToCart;
 
   return (
     <>
@@ -86,19 +83,31 @@ export default function WishlistPage() {
             description="Save products you love so you can revisit them anytime."
             icon={<Heart className="size-16" aria-hidden="true" />}
             action={
-              <a
-                href={paths.products()}
+              <Link
+                to={paths.products()}
                 className="rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-700"
               >
                 Browse Products
-              </a>
+              </Link>
             }
           />
         ) : (
           <>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
               {products.map((product) => (
-                <ProductCard key={product.id} product={product} eager />
+                <div key={product.id} className="flex flex-col gap-2">
+                  <ProductCard product={product} eager />
+                  {product.in_stock !== false && (
+                    <button
+                      type="button"
+                      onClick={() => onMoveToCart(product.id, product.slug)}
+                      disabled={moveToCart.isPending}
+                      className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 disabled:opacity-50 cursor-pointer"
+                    >
+                      Move to cart
+                    </button>
+                  )}
+                </div>
               ))}
             </div>
 

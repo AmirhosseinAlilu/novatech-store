@@ -11,6 +11,6 @@ export const compareApi = {
    */
   compare: (ids: number[]) =>
     http
-      .get<{ data: ApiResponse<CompareResponse> }>('/compare', { params: { ids: ids.join(',') } })
-      .then((res) => res.data.data),
+      .get<ApiResponse<CompareResponse>>('/compare', { params: { ids: ids.join(',') } })
+      .then((res) => res.data),
 };

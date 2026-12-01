@@ -14,6 +14,7 @@ import { Link, useLocation } from 'react-router';
 const navItems = [
   { href: paths.account(), label: 'Account Overview' },
   { href: paths.accountOrders(), label: 'Orders' },
+  { href: paths.wishlist(), label: 'Wishlist' },
   { href: paths.accountReturns(), label: 'Returns' },
   { href: paths.accountReviews(), label: 'Reviews' },
   { href: paths.accountQuestions(), label: 'Questions' },
