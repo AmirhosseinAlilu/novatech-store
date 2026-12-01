@@ -143,16 +143,20 @@ export const BlogPostPage: React.FC = () => {
         </div>
 
         {/* Featured image */}
-        {post.featured_image && (
-          <div className="mb-8 rounded-2xl overflow-hidden aspect-16/9 bg-neutral-100 border border-neutral-200/80 shadow-xs">
-            <SmartImage
-              src={typeof post.featured_image === 'string' ? post.featured_image : post.featured_image.url}
-              alt={post.featured_image_alt || (typeof post.featured_image === 'object' ? post.featured_image.alt : null) || post.title}
-              aspectRatio="16/9"
-              className="size-full"
-            />
-          </div>
-        )}
+        {(() => {
+          const featuredImageUrl = getBlogImageUrl(post.featured_image);
+          if (!featuredImageUrl) return null;
+          return (
+            <div className="mb-8 rounded-2xl overflow-hidden aspect-16/9 bg-neutral-100 border border-neutral-200/80 shadow-xs">
+              <SmartImage
+                src={featuredImageUrl}
+                alt={post.featured_image_alt || (typeof post.featured_image === 'object' ? post.featured_image?.alt : null) || post.title}
+                aspectRatio="16/9"
+                className="size-full"
+              />
+            </div>
+          );
+        })()}
 
         {/* Excerpt callout */}
         {post.excerpt && (

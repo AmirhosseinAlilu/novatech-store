@@ -169,7 +169,7 @@ final class BlogSeeder extends Seeder
                 'title' => 'Samsung Galaxy S24 Ultra In-Depth Review',
                 'excerpt' => 'Hands-on testing of Galaxy AI features, the 200MP quad telephoto system, flat anti-reflective OLED panel, and titanium frame.',
                 'category_id' => $categories['reviews']->id,
-                'featured_image_path' => null,
+                'featured_image_path' => 'blog/samsung-s24-review.jpg',
                 'featured_image_alt' => 'Samsung Galaxy S24 Ultra review',
                 'reading_minutes' => 7,
                 'published_at' => Carbon::now()->subDays(8),
