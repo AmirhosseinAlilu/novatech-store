@@ -3,10 +3,15 @@
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Events\OrderPlaced;
+use App\Models\Address;
+use App\Models\City;
 use App\Models\Coupon;
 use App\Models\CouponUsage;
+use App\Models\InventoryTransaction;
 use App\Models\Orders\Order;
 use App\Models\Orders\Payment;
+use App\Models\ProductVariant;
+use App\Models\Province;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
@@ -17,7 +22,7 @@ uses(RefreshDatabase::class);
 /**
  * A customer signed in, with a cart holding one line and an address ready.
  *
- * @return array{User, \App\Models\Address, \App\Models\ProductVariant, int}
+ * @return array{User, Address, ProductVariant, int}
  */
 function checkoutReadyUser(int $price = 1_000_000, int $stock = 10, int $qty = 1): array
 {
@@ -61,7 +66,8 @@ it('creates an order from the server cart', function () {
         ->and($order->items)->toHaveCount(1)
         ->and($order->payments)->toHaveCount(1)
         ->and($order->histories)->toHaveCount(1)
-        ->and($variant->refresh()->reserved)->toBe(2);
+        ->and($variant->refresh()->reserved)->toBe(2)
+        ->and($user->cart()->first()->items()->count())->toBe(0);
 });
 
 it('snapshots the address onto the order', function () {
@@ -264,8 +270,8 @@ it('refuses an address that is not the user’s', function () {
 it('refuses a shipping method that does not serve the address province', function () {
     [$user, $address, $variant, $expected] = checkoutReadyUser();
     // courier-local is restricted to California; address is in California so move it.
-    $newYork = \App\Models\Province::where('slug', 'new-york')->first();
-    $nycCity = \App\Models\City::where('province_id', $newYork->id)->first();
+    $newYork = Province::where('slug', 'new-york')->first();
+    $nycCity = City::where('province_id', $newYork->id)->first();
     $address->update(['province_id' => $newYork->id, 'city_id' => $nycCity->id]);
 
     $response = $this->postJson('/api/v1/checkout/orders',
@@ -316,6 +322,6 @@ it('leaves nothing behind when a line’s stock ran out', function () {
     )->assertUnprocessable();
 
     expect(Order::count())->toBe(0)
-        ->and(\App\Models\InventoryTransaction::count())->toBe(0)
+        ->and(InventoryTransaction::count())->toBe(0)
         ->and($v1->refresh()->reserved)->toBe(0);
 });

@@ -200,7 +200,9 @@ function OrderCard({ order }: { order: OrderListItem }) {
                         key={i}
                         src={item.image_url}
                         alt={item.name}
-                        className="size-10 rounded-md object-cover"
+                        aspectRatio="1/1"
+                        className="size-10 shrink-0 rounded-md border border-neutral-200/70"
+                        imgClassName="object-cover"
                       />
                     ) : (
                       <span key={i} className="flex size-10 items-center justify-center rounded-md bg-neutral-100">

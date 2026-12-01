@@ -2,11 +2,12 @@
 
 namespace App\Http\Resources\Admin;
 
+use App\Models\Orders\Order;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * @mixin \App\Models\Orders\Order
+ * @mixin Order
  */
 class AdminOrderDetailResource extends JsonResource
 {
@@ -57,7 +58,7 @@ class AdminOrderDetailResource extends JsonResource
             ],
 
             // Items
-            'items' => $this->items->map(fn($item) => [
+            'items' => $this->items->map(fn ($item) => [
                 'id' => $item->id,
                 'product_name' => $item->product_name,
                 'variant_name' => $item->variant_name,
@@ -66,10 +67,11 @@ class AdminOrderDetailResource extends JsonResource
                 'unit_price' => $item->unit_price,
                 'unit_discount' => $item->unit_discount,
                 'line_total' => $item->line_total,
+                'image_url' => $item->imageUrl(),
             ]),
 
             // Payments
-            'payments' => $this->payments->map(fn($payment) => [
+            'payments' => $this->payments->map(fn ($payment) => [
                 'id' => $payment->id,
                 'transaction_id' => $payment->transaction_id,
                 'gateway' => $payment->gateway,
@@ -80,7 +82,7 @@ class AdminOrderDetailResource extends JsonResource
             ]),
 
             // Status history
-            'histories' => $this->histories->map(fn($history) => [
+            'histories' => $this->histories->map(fn ($history) => [
                 'id' => $history->id,
                 'status' => $history->status->value,
                 'status_label' => $history->status->label(),
@@ -90,7 +92,7 @@ class AdminOrderDetailResource extends JsonResource
             ]),
 
             // Notes
-            'notes' => $this->notes->map(fn($note) => [
+            'notes' => $this->notes->map(fn ($note) => [
                 'id' => $note->id,
                 'note' => $note->note,
                 'user_name' => $note->user->name,

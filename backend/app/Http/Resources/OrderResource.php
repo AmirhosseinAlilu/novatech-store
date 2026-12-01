@@ -2,6 +2,8 @@
 
 namespace App\Http\Resources;
 
+use App\Enums\OrderStatus;
+use App\Http\Resources\Returns\ReturnRequestResource;
 use App\Models\Orders\Order;
 use App\Support\Orders\OrderTimelinePresenter;
 use Illuminate\Http\Request;
@@ -78,7 +80,7 @@ final class OrderResource extends JsonResource
                 'tax_amount' => $item->tax_amount,
                 'line_total' => $item->line_total,
                 'product_slug' => $this->productSlugFor($item),
-                'image_url' => $item->image_path,
+                'image_url' => $item->imageUrl(),
                 'attributes' => $item->attributes,
             ])->values()->all(),
             'payment' => $latestPayment !== null ? [
@@ -97,16 +99,16 @@ final class OrderResource extends JsonResource
             ] : null,
             'can_pay' => $this->isPayable() && $this->gatewaysAvailable(),
             'can_cancel' => $this->isCancellable(),
-            'can_request_return' => $this->status === \App\Enums\OrderStatus::Delivered && (int) ($this->refunded_total ?? 0) < (int) $this->grand_total,
+            'can_request_return' => $this->status === OrderStatus::Delivered && (int) ($this->refunded_total ?? 0) < (int) $this->grand_total,
             'delivered_at' => $this->delivered_at?->toISOString() ?? $this->shipment?->delivered_at?->toISOString(),
-            'returns' => \App\Http\Resources\Returns\ReturnRequestResource::collection($this->whenLoaded('returns')),
+            'returns' => ReturnRequestResource::collection($this->whenLoaded('returns')),
             'invoice_available' => in_array($this->status, [
-                \App\Enums\OrderStatus::Paid,
-                \App\Enums\OrderStatus::Processing,
-                \App\Enums\OrderStatus::Packed,
-                \App\Enums\OrderStatus::Shipped,
-                \App\Enums\OrderStatus::Delivered,
-                \App\Enums\OrderStatus::Refunded,
+                OrderStatus::Paid,
+                OrderStatus::Processing,
+                OrderStatus::Packed,
+                OrderStatus::Shipped,
+                OrderStatus::Delivered,
+                OrderStatus::Refunded,
             ], true),
         ];
     }
@@ -121,6 +123,7 @@ final class OrderResource extends JsonResource
         if ($product === null || $product->deleted_at !== null || $product->status->value !== 'active') {
             return null;
         }
+
         return $product->slug;
     }
 
@@ -132,6 +135,7 @@ final class OrderResource extends JsonResource
                 return true;
             }
         }
+
         return false;
     }
 }

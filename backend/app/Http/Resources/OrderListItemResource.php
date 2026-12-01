@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Enums\OrderStatus;
 use App\Models\Orders\Order;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -29,10 +30,10 @@ final class OrderListItemResource extends JsonResource
             'items_count' => $this->items_count ?? $this->items->count(),
             'items_preview' => $this->items->take(3)->map(fn ($item): array => [
                 'name' => $item->product_name,
-                'image_url' => $item->image_path,
+                'image_url' => $item->imageUrl(),
             ])->values()->all(),
             'placed_at' => $this->placed_at?->toISOString(),
-            'expires_at' => $this->status === \App\Enums\OrderStatus::AwaitingPayment
+            'expires_at' => $this->status === OrderStatus::AwaitingPayment
                 ? $this->expires_at?->toISOString()
                 : null,
             'can_pay' => $isPayable,
@@ -53,6 +54,7 @@ final class OrderListItemResource extends JsonResource
                 return true;
             }
         }
+
         return false;
     }
 }

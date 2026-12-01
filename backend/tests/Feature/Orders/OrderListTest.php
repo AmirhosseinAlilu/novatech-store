@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\OrderStatus;
 use App\Models\Orders\Order;
 use App\Models\Product;
 use App\Models\ProductVariant;
@@ -31,6 +30,7 @@ function orderFor(User $user, string $status, int $daysAgo = 0): Order
         'line_subtotal' => 100_000,
         'line_total' => 100_000,
     ]);
+
     return $order;
 }
 
@@ -185,4 +185,17 @@ it('does not N+1 on the list', function () {
     $count = count(DB::getQueryLog());
 
     expect($count)->toBeLessThan(15);
+});
+
+it('serves resolved storage urls for order item thumbnails in list and detail', function () {
+    $user = User::factory()->create();
+    ordersAs($user);
+    $order = orderFor($user, 'paid');
+    $order->items()->update(['image_path' => 'catalog/products/1/main.jpg']);
+
+    $listPreviewUrl = $this->getJson('/api/v1/orders')->json('data.0.items_preview.0.image_url');
+    $detailImageUrl = $this->getJson("/api/v1/orders/{$order->number}")->json('data.items.0.image_url');
+
+    expect($listPreviewUrl)->toEndWith('/storage/catalog/products/1/main.jpg')
+        ->and($detailImageUrl)->toEndWith('/storage/catalog/products/1/main.jpg');
 });

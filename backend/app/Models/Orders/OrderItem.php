@@ -2,9 +2,11 @@
 
 namespace App\Models\Orders;
 
+use App\Models\Product;
 use App\Models\ProductVariant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * An order line — the product the order actually bought.
@@ -72,9 +74,27 @@ class OrderItem extends Model
         return $this->belongsTo(ProductVariant::class);
     }
 
-    /** @return BelongsTo<\App\Models\Product, $this> */
+    /** @return BelongsTo<Product, $this> */
     public function product(): BelongsTo
     {
-        return $this->belongsTo(\App\Models\Product::class);
+        return $this->belongsTo(Product::class);
+    }
+
+    /**
+     * Public URL for the snapshotted product image.
+     */
+    public function imageUrl(): ?string
+    {
+        if (! $this->image_path) {
+            return null;
+        }
+
+        if (str_starts_with($this->image_path, 'http://')
+            || str_starts_with($this->image_path, 'https://')
+            || str_starts_with($this->image_path, '/')) {
+            return $this->image_path;
+        }
+
+        return Storage::disk('public')->url($this->image_path);
     }
 }

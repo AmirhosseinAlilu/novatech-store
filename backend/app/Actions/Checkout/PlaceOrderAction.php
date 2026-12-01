@@ -9,7 +9,6 @@ use App\Models\Address;
 use App\Models\Coupon;
 use App\Models\CouponUsage;
 use App\Models\Orders\Order;
-use App\Models\Orders\OrderItem;
 use App\Models\Orders\Payment;
 use App\Models\ProductVariant;
 use App\Models\ShippingMethod;
@@ -18,6 +17,7 @@ use App\Services\Checkout\OrderPricingService;
 use App\Services\Coupons\CouponService;
 use App\Services\Inventory\InventoryService;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -177,6 +177,10 @@ final class PlaceOrderAction
 
             $order = $this->writeOrder($user, $data, $address, $shippingMethod, $pricing, $coupon, $couponResult, $cartLines, $variants);
 
+            // Empty the purchased server cart inside the same transaction so
+            // failed/rolled-back checkouts preserve the cart while placed orders clear it.
+            $cart->items()->delete();
+
             OrderPlaced::dispatch($order->id, $order->number, $user->id);
 
             return ['order' => $order, 'replayed' => false];
@@ -254,7 +258,7 @@ final class PlaceOrderAction
      * @param  array<string, mixed>  $pricing
      * @param  array{error: string|null, meta: array<string, mixed>}  $couponResult
      * @param  list<array{variant: ProductVariant, quantity: int}>  $cartLines
-     * @param  \Illuminate\Support\Collection<int, ProductVariant>  $variants
+     * @param  Collection<int, ProductVariant>  $variants
      */
     private function writeOrder(
         User $user,

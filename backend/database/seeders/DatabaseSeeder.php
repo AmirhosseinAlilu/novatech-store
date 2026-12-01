@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Actions\Orders\TransitionOrderStatusAction;
 use App\Enums\OrderStatus;
 use App\Enums\ProductStatus;
 use App\Enums\UserRole;
@@ -12,12 +13,18 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\City;
 use App\Models\Coupon;
+use App\Models\Orders\Order;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductVariant;
 use App\Models\Province;
+use App\Models\Question;
+use App\Models\Review;
 use App\Models\ShippingMethod;
 use App\Models\User;
+use App\Notifications\OrderPaidNotification;
+use App\Notifications\OrderPlacedNotification;
+use App\Services\Catalog\ProductAggregateService;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -86,7 +93,7 @@ class DatabaseSeeder extends Seeder
         $this->call(BlogSeeder::class);
 
         // Refresh all product aggregates (prices, discounts, stock, ratings).
-        app(\App\Services\Catalog\ProductAggregateService::class)->refreshAll();
+        app(ProductAggregateService::class)->refreshAll();
     }
 
     /**
@@ -415,11 +422,11 @@ class DatabaseSeeder extends Seeder
             $target = $rootIndex === count($roots) - 1 ? 80 - $created : $perRoot;
 
             for ($i = 0; $i < $target; $i++) {
-                $name = $productNames[array_rand($productNames)] . ' ' . ($i + 1);
+                $name = $productNames[array_rand($productNames)].' '.($i + 1);
                 $product = Product::factory()->active()->create([
                     'brand_id' => $brands[array_rand($brands)]->id,
                     'name' => $name,
-                    'slug' => 'product-' . str_pad((string) ($created + 1), 4, '0', STR_PAD_LEFT),
+                    'slug' => 'product-'.str_pad((string) ($created + 1), 4, '0', STR_PAD_LEFT),
                     'short_description' => "Reliable everyday performance and clean craftsmanship in the {$name}.",
                     'description' => "Full Product Details: {$name} is engineered for dependable daily performance, durability, and consistent value backed by NovaTech Store quality standards.",
                     'status' => ProductStatus::Active,
@@ -466,7 +473,7 @@ class DatabaseSeeder extends Seeder
 
                 ProductImage::factory()->create([
                     'product_id' => $product->id,
-                    'path' => 'catalog/products/' . $product->id . '/' . Str::lower((string) Str::ulid()) . '.jpg',
+                    'path' => 'catalog/products/'.$product->id.'/'.Str::lower((string) Str::ulid()).'.jpg',
                     'alt_text' => $product->name,
                     'is_primary' => true,
                 ]);
@@ -674,11 +681,12 @@ class DatabaseSeeder extends Seeder
             ?? User::where('role', 'customer')->first();
         if ($customer === null) {
             config(['shop.notifications.enabled' => $notificationsEnabled]);
+
             return;
         }
 
         $address = Address::with('province', 'city')->where('user_id', $customer->id)->first();
-        $variants = ProductVariant::with('product')
+        $variants = ProductVariant::with('product.primaryImage')
             ->where('is_active', true)
             ->where('stock', '>', 0)
             ->inRandomOrder()
@@ -687,10 +695,11 @@ class DatabaseSeeder extends Seeder
 
         if ($address === null || $variants->isEmpty()) {
             config(['shop.notifications.enabled' => $notificationsEnabled]);
+
             return;
         }
 
-        $transition = app(\App\Actions\Orders\TransitionOrderStatusAction::class);
+        $transition = app(TransitionOrderStatusAction::class);
 
         $targets = [
             ['status' => OrderStatus::AwaitingPayment, 'expires' => true],
@@ -709,8 +718,8 @@ class DatabaseSeeder extends Seeder
             $subtotal = $variant->price_cents * $quantity;
             $grandTotal = $subtotal;
 
-            $order = \App\Models\Orders\Order::create([
-                'number' => \App\Models\Orders\Order::generateNumber(),
+            $order = Order::create([
+                'number' => Order::generateNumber(),
                 'user_id' => $customer->id,
                 'status' => OrderStatus::Pending,
                 'currency' => 'USD',
@@ -738,6 +747,7 @@ class DatabaseSeeder extends Seeder
                 'product_name' => $variant->product->name,
                 'variant_label' => $variant->name,
                 'sku' => $variant->sku,
+                'image_path' => $variant->product->primaryImage?->path,
                 'unit_price' => $variant->price_cents,
                 'original_unit_price' => $variant->price_cents,
                 'quantity' => $quantity,
@@ -747,6 +757,7 @@ class DatabaseSeeder extends Seeder
 
             if (! empty($target['expires']) && $target['status'] === OrderStatus::AwaitingPayment) {
                 $transition->execute($order, OrderStatus::AwaitingPayment, 'order_placed', 'user', $customer->id);
+
                 continue;
             }
 
@@ -775,7 +786,7 @@ class DatabaseSeeder extends Seeder
             if (! empty($target['shipment'])) {
                 $order->shipment()->create([
                     'carrier' => 'UPS Ground',
-                    'tracking_code' => '1Z999AA10123456' . $order->id,
+                    'tracking_code' => '1Z999AA10123456'.$order->id,
                     'shipped_at' => now()->subDays(rand(2, 5)),
                     'delivered_at' => $target['status'] === OrderStatus::Delivered
                         ? now()->subDays(rand(0, 2))
@@ -789,22 +800,22 @@ class DatabaseSeeder extends Seeder
             $customer->notifications()->createMany([
                 [
                     'id' => Str::uuid(),
-                    'type' => \App\Notifications\OrderPlacedNotification::class,
+                    'type' => OrderPlacedNotification::class,
                     'data' => [
                         'title' => 'Order Placed',
-                        'body' => 'Your order #' . $order->number . ' has been placed.',
-                        'url' => '/orders/' . $order->number,
+                        'body' => 'Your order #'.$order->number.' has been placed.',
+                        'url' => '/orders/'.$order->number,
                         'order_number' => $order->number,
                     ],
                     'read_at' => rand(0, 1) ? now() : null,
                 ],
                 [
                     'id' => Str::uuid(),
-                    'type' => \App\Notifications\OrderPaidNotification::class,
+                    'type' => OrderPaidNotification::class,
                     'data' => [
                         'title' => 'Payment Confirmed',
-                        'body' => 'Payment for order #' . $order->number . ' has been confirmed.',
-                        'url' => '/orders/' . $order->number,
+                        'body' => 'Payment for order #'.$order->number.' has been confirmed.',
+                        'url' => '/orders/'.$order->number,
                         'order_number' => $order->number,
                     ],
                     'read_at' => rand(0, 1) ? now() : null,
@@ -868,7 +879,7 @@ class DatabaseSeeder extends Seeder
                 $rating = fake()->randomElement([5, 5, 5, 4, 4, 4, 3, 2, 1]);
                 $status = $i % 7 === 0 ? 'pending' : ($i % 11 === 0 ? 'rejected' : 'approved');
 
-                \App\Models\Review::create([
+                Review::create([
                     'product_id' => $product->id,
                     'user_id' => $user->id,
                     'order_id' => null,
@@ -885,7 +896,7 @@ class DatabaseSeeder extends Seeder
             if (fake()->boolean(60)) {
                 $user = $customers[$i % count($customers)];
                 $qText = fake()->randomElement($questions);
-                $question = \App\Models\Question::create([
+                $question = Question::create([
                     'product_id' => $product->id,
                     'user_id' => $user->id,
                     'body' => $qText,

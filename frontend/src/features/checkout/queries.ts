@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { checkoutApi } from './api';
 import { useCheckoutStore } from '@/stores/checkoutStore';
+import { useGuestCartStore } from '@/stores/guestCartStore';
+import { cartKeys } from '@/features/cart/queries';
 import type { AddressPayload } from './types';
 
 /**
@@ -126,8 +128,10 @@ export function usePlaceOrder() {
       checkoutApi.placeOrder(payload, idempotencyKey),
     onSuccess: () => {
       reset();
+      useGuestCartStore.getState().clear();
       queryClient.invalidateQueries({ queryKey: checkoutKeys.all });
-      queryClient.invalidateQueries({ queryKey: ['cart'] });
+      queryClient.invalidateQueries({ queryKey: cartKeys.all });
+      queryClient.invalidateQueries({ queryKey: ['orders'] });
     },
   });
 }

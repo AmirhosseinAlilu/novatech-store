@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
+import { useQueryClient } from '@tanstack/react-query';
 import { useOrder, useInitiatePayment, useCancelOrder } from '@/features/checkout/queries';
+import { cartKeys } from '@/features/cart/queries';
+import { useGuestCartStore } from '@/stores/guestCartStore';
+import { useCheckoutStore } from '@/stores/checkoutStore';
 import { Container } from '@/components/layout/Container';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -25,6 +29,7 @@ export default function OrderResultPage() {
   const [searchParams] = useSearchParams();
   const paymentHint = searchParams.get('payment');
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { data, isPending, isError, refetch } = useOrder(orderNumber);
   const initiatePayment = useInitiatePayment();
   const cancelOrder = useCancelOrder();
@@ -32,6 +37,16 @@ export default function OrderResultPage() {
   const liveRef = useRef<HTMLParagraphElement>(null);
 
   const order = data?.data;
+
+  // Ensure Header cart count, guest cart, and orders list reflect settled payment immediately.
+  useEffect(() => {
+    if (order?.status === 'paid' || paymentHint === 'success') {
+      useCheckoutStore.getState().reset();
+      useGuestCartStore.getState().clear();
+      queryClient.invalidateQueries({ queryKey: cartKeys.all });
+      queryClient.invalidateQueries({ queryKey: ['orders'] });
+    }
+  }, [order?.status, paymentHint, queryClient]);
 
   // Poll every 5s while the order is still awaiting payment — the bank's
   // callback may land after the redirect has already brought the customer
