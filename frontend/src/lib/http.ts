@@ -149,6 +149,38 @@ export function getErrorMessage(error: unknown): string {
   return 'An unexpected error occurred';
 }
 
+interface AxiosLikeErrorResponse {
+  response?: {
+    data?: {
+      errors?: Array<{ message?: string }>;
+      message?: string;
+    };
+  };
+}
+
+/**
+ * Extract the best user-facing error message from an ApiError, Axios-style error, or Error.
+ */
+export function extractApiErrorMessage(error: unknown, fallback: string): string {
+  if (error instanceof ApiError) {
+    return error.firstFieldError || error.apiMessage || fallback;
+  }
+  if (typeof error === 'object' && error !== null && 'response' in error) {
+    const data = (error as AxiosLikeErrorResponse).response?.data;
+    const firstMsg = data?.errors?.[0]?.message;
+    if (typeof firstMsg === 'string' && firstMsg.length > 0) {
+      return firstMsg;
+    }
+    if (typeof data?.message === 'string' && data.message.length > 0) {
+      return data.message;
+    }
+  }
+  if (error instanceof Error && error.message) {
+    return error.message;
+  }
+  return fallback;
+}
+
 /**
  * The 422 field errors, in the shape react-hook-form expects.
  */

@@ -21,9 +21,7 @@ const args = process.argv.slice(2);
 const isCI = args.includes('--ci');
 const runE2E = args.includes('--e2e');
 
-const phpExecutable = process.platform === 'win32' && fs.existsSync('F:/laragon/bin/php/PHP_8.2.8_Windows.x64/php.exe')
-  ? 'F:/laragon/bin/php/PHP_8.2.8_Windows.x64/php.exe'
-  : 'php';
+const phpExecutable = process.env.PHP_BIN || 'php';
 
 const tasks = [
   // 1. Backend Group

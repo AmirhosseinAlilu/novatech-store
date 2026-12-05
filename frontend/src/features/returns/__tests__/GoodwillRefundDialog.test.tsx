@@ -85,10 +85,19 @@ describe('GoodwillRefundDialog', () => {
 
   it('submits valid goodwill refund successfully', async () => {
     vi.mocked(adminReturnsApi.goodwillRefund).mockResolvedValueOnce({
-      id: 99,
+      id: '99',
+      order_id: 1001,
+      order_number: 'ORD-1001',
+      payment_id: 501,
+      type: 'goodwill',
       amount: 5000,
+      amount_cents: 5000,
       status: 'completed',
-    } as any);
+      status_label: 'Completed',
+      method: 'gateway',
+      attempts: 1,
+      created_at: '2026-12-01T10:00:00Z',
+    });
 
     const onClose = vi.fn();
     const onSuccess = vi.fn();

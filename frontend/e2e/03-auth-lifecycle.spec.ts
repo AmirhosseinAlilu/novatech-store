@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { a11y } from './support/axe';
-import seedData from './fixtures/seed-data.json';
+import seedData from './fixtures/seed-data.json' with { type: 'json' };
 
 test.describe('@cf-01 CF-01 Authentication & Session Lifecycle', () => {
   test('login failure shows error, successful login redirects, and logout clears session', async ({ page }) => {

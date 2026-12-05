@@ -1,6 +1,11 @@
 import { http } from '@/lib/http';
-import type { ApiResponse } from '@/types/api';
+import type { ApiResponse, PaginationMeta } from '@/types/api';
 import type { ReturnRequest } from './types';
+
+interface AdminReturnsMeta {
+  counts?: Record<string, number>;
+  pagination?: AdminReturnsListResult['meta'];
+}
 
 export interface AdminReturnsListResult {
   items: ReturnRequest[];
@@ -77,16 +82,19 @@ export const adminReturnsApi = {
   }): Promise<AdminReturnsListResult> =>
     http
       .get<ApiResponse<ReturnRequest[]>>('/admin/returns', { params })
-      .then((res) => ({
-        items: res.data.data ?? [],
-        counts: (res.data.meta as any)?.counts ?? {},
-        meta: (res.data.meta as any)?.pagination ?? {
-          current_page: 1,
-          last_page: 1,
-          per_page: 15,
-          total: res.data.data?.length ?? 0,
-        },
-      })),
+      .then((res) => {
+        const meta = res.data.meta as unknown as AdminReturnsMeta | undefined;
+        return {
+          items: res.data.data ?? [],
+          counts: meta?.counts ?? {},
+          meta: meta?.pagination ?? {
+            current_page: 1,
+            last_page: 1,
+            per_page: 15,
+            total: res.data.data?.length ?? 0,
+          },
+        };
+      }),
 
   get: (number: string): Promise<ReturnRequest> =>
     http
@@ -160,7 +168,7 @@ export const adminReturnsApi = {
     search?: string;
     page?: number;
     per_page?: number;
-  }): Promise<{ items: AdminRefundItem[]; meta: any }> =>
+  }): Promise<{ items: AdminRefundItem[]; meta: PaginationMeta | Record<string, never> }> =>
     http
       .get<ApiResponse<AdminRefundItem[]>>('/admin/refunds', { params })
       .then((res) => ({

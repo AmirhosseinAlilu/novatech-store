@@ -1,5 +1,5 @@
 import { Page } from '@playwright/test';
-import seedData from '../fixtures/seed-data.json';
+import seedData from '../fixtures/seed-data.json' with { type: 'json' };
 
 export type SeedUserKey = keyof typeof seedData.users;
 

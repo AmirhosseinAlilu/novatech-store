@@ -181,9 +181,7 @@ if (shouldCopyVendor && fs.existsSync(path.join(backendSrc, 'vendor'))) {
   copyRecursive(path.join(backendSrc, 'vendor'), path.join(backendDest, 'vendor'), true);
 } else {
   try {
-    const composerCmd = process.platform === 'win32' && fs.existsSync('F:/Composer/composer.phar')
-      ? `"${process.platform === 'win32' && fs.existsSync('F:/laragon/bin/php/PHP_8.2.8_Windows.x64/php.exe') ? 'F:/laragon/bin/php/PHP_8.2.8_Windows.x64/php.exe' : 'php'}" "F:/Composer/composer.phar"`
-      : 'composer';
+    const composerCmd = process.env.COMPOSER_BIN || 'composer';
 
     execSync(
       `${composerCmd} install --no-dev --prefer-dist --optimize-autoloader --classmap-authoritative --no-interaction`,
