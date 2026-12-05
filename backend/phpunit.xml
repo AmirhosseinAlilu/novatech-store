@@ -24,7 +24,10 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
+        <env name="APP_DEBUG" value="false" force="true"/>
         <env name="DEMO_MODE" value="false"/>
+        <env name="SEO_INDEXING_ENABLED" value="false" force="true"/>
+        <env name="SEO_SHELL_ENABLED" value="false" force="true"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>

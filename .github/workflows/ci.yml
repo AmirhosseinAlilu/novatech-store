@@ -38,6 +38,19 @@ jobs:
           extensions: mbstring, xml, ctype, iconv, intl, pdo, pdo_mysql, bcmath, gd
           coverage: none
 
+      - name: Setup Node.js (for Release Packaging Test)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Frontend Dependencies (for Release Packaging Test)
+        working-directory: frontend
+        run: |
+          npm ci
+          cp .env.example .env
+
       - name: Get Composer Cache Directory
         id: composer-cache
         working-directory: backend
