@@ -1,6 +1,6 @@
 import React from 'react';
 import { resolveMediaUrl } from '@/lib/media';
-import type { ContentBlock } from '../types';
+import { normalizeContentBlock, type ContentBlock } from '../types';
 
 interface ContentBlockRendererProps {
   blocks: ContentBlock[];
@@ -14,15 +14,13 @@ export const ContentBlockRenderer: React.FC<ContentBlockRendererProps> = ({ bloc
   return (
     <div className="prose prose-neutral max-w-none text-neutral-800 leading-relaxed space-y-4">
       {blocks.map((rawBlock, idx) => {
-        const b = rawBlock as any;
-        const data = b.data && typeof b.data === 'object' ? b.data : b;
-        const type = b.type || data.type;
+        const block = normalizeContentBlock(rawBlock);
 
-        switch (type) {
+        switch (block.type) {
           case 'heading': {
-            const level = Number(data.level ?? b.level ?? 2);
-            const id = data.id ?? b.id;
-            const text = data.text ?? b.text ?? '';
+            const level = Number(block.level ?? 2);
+            const id = block.id;
+            const text = block.text ?? '';
 
             if (level === 3) {
               return (
@@ -47,7 +45,7 @@ export const ContentBlockRenderer: React.FC<ContentBlockRendererProps> = ({ bloc
           }
 
           case 'paragraph': {
-            const text = data.text ?? b.text ?? '';
+            const text = block.text ?? '';
             return (
               <p
                 key={idx}
@@ -59,8 +57,8 @@ export const ContentBlockRenderer: React.FC<ContentBlockRendererProps> = ({ bloc
           }
 
           case 'list': {
-            const style = data.style ?? b.style ?? 'bullet';
-            const rawItems = data.items ?? b.items;
+            const style = block.style ?? 'bullet';
+            const rawItems = block.items;
             const items = Array.isArray(rawItems) ? rawItems : [];
 
             if (style === 'ordered') {
@@ -88,7 +86,7 @@ export const ContentBlockRenderer: React.FC<ContentBlockRendererProps> = ({ bloc
           }
 
           case 'image': {
-            const url = (data.url ?? b.url ?? '').trim();
+            const url = (block.url ?? '').trim();
             const isSafeImageUrl = (() => {
               if (!url) return false;
               if (url.startsWith('/') && !url.startsWith('//')) return true;
@@ -101,8 +99,8 @@ export const ContentBlockRenderer: React.FC<ContentBlockRendererProps> = ({ bloc
               }
             })();
             if (!isSafeImageUrl) return null;
-            const alt = data.alt ?? b.alt ?? '';
-            const caption = data.caption ?? b.caption;
+            const alt = block.alt ?? '';
+            const caption = block.caption;
 
             return (
               <figure key={idx} className="my-6">
@@ -122,8 +120,8 @@ export const ContentBlockRenderer: React.FC<ContentBlockRendererProps> = ({ bloc
           }
 
           case 'quote': {
-            const text = data.text ?? b.text ?? '';
-            const author = data.author ?? data.cite ?? b.author ?? b.cite;
+            const text = block.text ?? '';
+            const author = block.author;
 
             return (
               <blockquote

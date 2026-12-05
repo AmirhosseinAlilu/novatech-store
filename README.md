@@ -1,8 +1,20 @@
 # NovaTech Store
 
-Modern English-first full-stack e-commerce platform and portfolio flagship.
+[![CI Pipeline](https://github.com/AmirhosseinAlilu/novatech-store/actions/workflows/ci.yml/badge.svg)](https://github.com/AmirhosseinAlilu/novatech-store/actions/workflows/ci.yml)
+[![Laravel 12](https://img.shields.io/badge/Laravel-12-FF2D20?style=flat-square&logo=laravel&logoColor=white)](https://laravel.com)
+[![React 19](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=000)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=flat-square)](LICENSE)
 
-This repository is a **modular monolith**: one Git repository containing a Laravel REST API (`backend/`) and a React SPA (`frontend/`). The storefront and admin panel live in the same React application. Branding, UI, and code are original (`NovaTech Store` / `NovaTech Commerce Inc.`).
+**Production-grade headless e-commerce platform** featuring a full customer storefront, admin operations portal, variant-centric inventory locking, hybrid Meilisearch catalog search, and an end-to-end RMA return & refund ledger.
+
+This repository is a **modular monolith** combining a Laravel 12 REST API (`backend/`) and a React 19 + TypeScript SPA (`frontend/`).
+
+## Business Value
+
+- **Zero-Oversell Commerce:** Transactional stock reservation (`available = on_hand - reserved`) protects inventory accuracy during concurrent checkouts.
+- **Complete Post-Purchase Operations:** Multi-step RMA return wizard, warehouse inspection grading, restock disposition, goodwill refunds, and automated payment reconciliation.
+- **Enterprise-Ready Security & Automation:** Sanctum SPA cookies, RBAC admin governance, HMAC-signed outbound webhooks (n8n), and human-in-the-loop AI response drafts.
 
 ## Purpose
 
@@ -98,11 +110,11 @@ novatech-store/      # Repository root
 
 | Tool | Required |
 |------|----------|
-| PHP | 8.2+ (machine currently has 8.2.8 via Laragon) |
+| PHP | 8.2+ |
 | Composer | 2.x |
-| MySQL | 8.x (Laragon) |
-| Node | **22 LTS** for this project (see `.nvmrc`). The machine may have Node 24; do not treat 24 as the project standard. |
-| npm | 10+ (comes with Node 22) |
+| MySQL | 8.x |
+| Node | **22 LTS** (see `.nvmrc`) |
+| npm | 10+ |
 | Git | 2.x |
 
 Do not commit `.env`, payment keys, or database passwords.
@@ -111,7 +123,7 @@ Do not commit `.env`, payment keys, or database passwords.
 
 ## Running the backend
 
-Start MySQL in Laragon first. **This machine's Laragon MySQL listens on port 3307, not 3306** — the default `3306` is taken by an unrelated standalone MySQL service. `.env.example` ships the generic `DB_PORT=3306`, so set it to `3307` in your `.env` before `migrate`.
+Start your local MySQL 8 server and configure `DB_*` credentials in `backend/.env` (adjust `DB_PORT` if your local MySQL server uses a non-default port):
 
 ```bash
 cd backend
@@ -400,3 +412,8 @@ node scripts/smoke-test.mjs http://127.0.0.1:8000
 - [API](docs/api/overview.md)
 - [Production Deployment & Operations](docs/deployment/README.md)
 - [Decisions (ADRs)](docs/decisions/)
+
+## Author & License
+
+**Amirhossein Alilu** — Full-Stack Software Engineer ([GitHub](https://github.com/AmirhosseinAlilu))  
+Licensed under the [MIT License](LICENSE).

@@ -38,6 +38,49 @@ export type ContentBlock =
   | ImageBlock
   | QuoteBlock;
 
+export interface RawContentBlockFields {
+  type?: string;
+  level?: number;
+  text?: string;
+  id?: string;
+  style?: string;
+  items?: string[];
+  url?: string;
+  alt?: string;
+  caption?: string;
+  author?: string;
+  cite?: string;
+}
+
+export type RawContentBlock = ContentBlock & {
+  data?: RawContentBlockFields;
+  cite?: string;
+};
+
+export interface NormalizedContentBlock extends RawContentBlockFields {
+  type: string;
+}
+
+/**
+ * Normalize flat or `{ type, data }` wrapped blog blocks into a uniform shape.
+ */
+export function normalizeContentBlock(raw: ContentBlock | RawContentBlock): NormalizedContentBlock {
+  const b = raw as RawContentBlock;
+  const nested = b.data && typeof b.data === 'object' ? b.data : {};
+  return {
+    type: String(b.type || nested.type || ''),
+    level: nested.level ?? ('level' in b ? b.level : undefined),
+    text: nested.text ?? ('text' in b ? b.text : undefined),
+    id: nested.id ?? ('id' in b ? b.id : undefined),
+    style: nested.style ?? ('style' in b ? b.style : undefined),
+    items: nested.items ?? ('items' in b ? b.items : undefined),
+    url: nested.url ?? ('url' in b ? b.url : undefined),
+    alt: nested.alt ?? ('alt' in b ? b.alt : undefined),
+    caption: nested.caption ?? ('caption' in b ? b.caption : undefined),
+    author: nested.author ?? nested.cite ?? ('author' in b ? b.author : undefined) ?? b.cite,
+  };
+}
+
 export interface BlogCategory {
   id: number;
   name: string;

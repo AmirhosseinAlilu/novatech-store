@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { adminReturnsApi, type AdminRefundItem } from '@/features/returns/adminApi';
 import { formatDate, formatPrice } from '@/lib/formatters';
+import { extractApiErrorMessage } from '@/lib/http';
 import { paths } from '@/routes/paths';
 
 export const AdminRefundsPage: React.FC = () => {
@@ -48,8 +49,8 @@ export const AdminRefundsPage: React.FC = () => {
       setExternalRef('');
       queryClient.invalidateQueries({ queryKey: ['admin', 'refunds'] });
     },
-    onError: (err: any) => {
-      setManualError(err.response?.data?.errors?.[0]?.message || 'Failed to record manual refund.');
+    onError: (err: unknown) => {
+      setManualError(extractApiErrorMessage(err, 'Failed to record manual refund.'));
     },
   });
 
@@ -68,8 +69,8 @@ export const AdminRefundsPage: React.FC = () => {
       setCancelReason('');
       queryClient.invalidateQueries({ queryKey: ['admin', 'refunds'] });
     },
-    onError: (err: any) => {
-      setCancelError(err.response?.data?.errors?.[0]?.message || 'Failed to cancel refund.');
+    onError: (err: unknown) => {
+      setCancelError(extractApiErrorMessage(err, 'Failed to cancel refund.'));
     },
   });
 

@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AlertCircle, CheckCircle2, DollarSign, X } from 'lucide-react';
 import { adminReturnsApi } from '@/features/returns/adminApi';
 import { formatPrice } from '@/lib/formatters';
+import { extractApiErrorMessage } from '@/lib/http';
 
 interface GoodwillRefundDialogProps {
   orderNumber: string;
@@ -52,9 +53,9 @@ export const GoodwillRefundDialog: React.FC<GoodwillRefundDialogProps> = ({
       if (onSuccess) onSuccess();
       onClose();
     },
-    onError: (err: any) => {
+    onError: (err: unknown) => {
       setErrorMsg(
-        err.response?.data?.errors?.[0]?.message || 'Failed to issue goodwill refund.'
+        extractApiErrorMessage(err, 'Failed to issue goodwill refund.')
       );
     },
   });

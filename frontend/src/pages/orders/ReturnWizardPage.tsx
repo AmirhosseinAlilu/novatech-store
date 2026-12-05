@@ -18,6 +18,7 @@ import {
   type ReturnReasonCode,
 } from '@/features/returns/types';
 import { useReturnDraftStore } from '@/features/returns/useReturnDraftStore';
+import { extractApiErrorMessage } from '@/lib/http';
 import { paths } from '@/routes/paths';
 
 export const ReturnWizardPage: React.FC = () => {
@@ -96,10 +97,9 @@ export const ReturnWizardPage: React.FC = () => {
       const draft = await returnsApi.createDraft(draftPayload);
       setDraftReturn(draft);
       setStep(2);
-    } catch (err: any) {
+    } catch (err: unknown) {
       setSubmitError(
-        err.response?.data?.errors?.[0]?.message ||
-          'Failed to create return draft. Please try again.'
+        extractApiErrorMessage(err, 'Failed to create return draft. Please try again.')
       );
     } finally {
       setIsSubmitting(false);
@@ -126,9 +126,9 @@ export const ReturnWizardPage: React.FC = () => {
     try {
       const uploaded = await returnsApi.uploadImage(draftReturn.number, file);
       addImage(uploaded);
-    } catch (err: any) {
+    } catch (err: unknown) {
       setUploadError(
-        err.response?.data?.errors?.[0]?.message || 'Failed to upload image.'
+        extractApiErrorMessage(err, 'Failed to upload image.')
       );
     } finally {
       setIsUploading(false);
@@ -145,10 +145,9 @@ export const ReturnWizardPage: React.FC = () => {
       await returnsApi.submit(draftReturn.number);
       reset();
       navigate(paths.accountReturnDetail(draftReturn.number));
-    } catch (err: any) {
+    } catch (err: unknown) {
       setSubmitError(
-        err.response?.data?.errors?.[0]?.message ||
-          'Failed to submit return request. Please try again.'
+        extractApiErrorMessage(err, 'Failed to submit return request. Please try again.')
       );
     } finally {
       setIsSubmitting(false);

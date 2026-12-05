@@ -22,6 +22,7 @@ import {
   type ReturnItem,
 } from '@/features/returns/types';
 import { formatDate, formatPrice } from '@/lib/formatters';
+import { extractApiErrorMessage } from '@/lib/http';
 import { paths } from '@/routes/paths';
 
 export const AdminReturnDetailPage: React.FC = () => {
@@ -105,7 +106,7 @@ export const AdminReturnDetailPage: React.FC = () => {
       setActiveModal(null);
       queryClient.invalidateQueries({ queryKey: ['admin', 'return', number] });
     },
-    onError: (err: any) => setActionError(err.response?.data?.errors?.[0]?.message || 'Failed to approve return.'),
+    onError: (err: unknown) => setActionError(extractApiErrorMessage(err, 'Failed to approve return.')),
   });
 
   const rejectMutation = useMutation({
@@ -118,7 +119,7 @@ export const AdminReturnDetailPage: React.FC = () => {
       setActiveModal(null);
       queryClient.invalidateQueries({ queryKey: ['admin', 'return', number] });
     },
-    onError: (err: any) => setActionError(err.response?.data?.errors?.[0]?.message || 'Failed to reject return.'),
+    onError: (err: unknown) => setActionError(extractApiErrorMessage(err, 'Failed to reject return.')),
   });
 
   const markReceivedMutation = useMutation({
@@ -127,7 +128,7 @@ export const AdminReturnDetailPage: React.FC = () => {
       setActiveModal(null);
       queryClient.invalidateQueries({ queryKey: ['admin', 'return', number] });
     },
-    onError: (err: any) => setActionError(err.response?.data?.errors?.[0]?.message || 'Failed to mark as received.'),
+    onError: (err: unknown) => setActionError(extractApiErrorMessage(err, 'Failed to mark as received.')),
   });
 
   const inspectMutation = useMutation({
@@ -140,7 +141,7 @@ export const AdminReturnDetailPage: React.FC = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'return', number] });
     },
-    onError: (err: any) => setActionError(err.response?.data?.errors?.[0]?.message || 'Failed to submit inspection.'),
+    onError: (err: unknown) => setActionError(extractApiErrorMessage(err, 'Failed to submit inspection.')),
   });
 
   const executeRefundMutation = useMutation({
@@ -149,7 +150,7 @@ export const AdminReturnDetailPage: React.FC = () => {
       setActiveModal(null);
       queryClient.invalidateQueries({ queryKey: ['admin', 'return', number] });
     },
-    onError: (err: any) => setActionError(err.response?.data?.errors?.[0]?.message || 'Failed to execute refund.'),
+    onError: (err: unknown) => setActionError(extractApiErrorMessage(err, 'Failed to execute refund.')),
   });
 
   const completeManualMutation = useMutation({
@@ -162,9 +163,9 @@ export const AdminReturnDetailPage: React.FC = () => {
       setActiveModal(null);
       queryClient.invalidateQueries({ queryKey: ['admin', 'return', number] });
     },
-    onError: (err: any) => {
+    onError: (err: unknown) => {
       setManualRefError(
-        err.response?.data?.errors?.[0]?.message || 'Failed to record manual refund.'
+        extractApiErrorMessage(err, 'Failed to record manual refund.')
       );
     },
   });
@@ -176,7 +177,7 @@ export const AdminReturnDetailPage: React.FC = () => {
       setModalText('');
       queryClient.invalidateQueries({ queryKey: ['admin', 'return', number] });
     },
-    onError: (err: any) => setActionError(err.response?.data?.errors?.[0]?.message || 'Failed to save internal note.'),
+    onError: (err: unknown) => setActionError(extractApiErrorMessage(err, 'Failed to save internal note.')),
   });
 
   const closeMutation = useMutation({
@@ -185,7 +186,7 @@ export const AdminReturnDetailPage: React.FC = () => {
       setActiveModal(null);
       queryClient.invalidateQueries({ queryKey: ['admin', 'return', number] });
     },
-    onError: (err: any) => setActionError(err.response?.data?.errors?.[0]?.message || 'Failed to close return case.'),
+    onError: (err: unknown) => setActionError(extractApiErrorMessage(err, 'Failed to close return case.')),
   });
 
   const validateAndSubmitManual = () => {
@@ -540,7 +541,7 @@ export const AdminReturnDetailPage: React.FC = () => {
                                 ...prev,
                                 [item.id]: {
                                   ...state,
-                                  inspection_result: e.target.value as any,
+                                  inspection_result: e.target.value as InspectionItemInput['inspection_result'],
                                 },
                               }))
                             }
@@ -561,7 +562,7 @@ export const AdminReturnDetailPage: React.FC = () => {
                                 ...prev,
                                 [item.id]: {
                                   ...state,
-                                  restock_disposition: e.target.value as any,
+                                  restock_disposition: e.target.value as InspectionItemInput['restock_disposition'],
                                 },
                               }))
                             }
