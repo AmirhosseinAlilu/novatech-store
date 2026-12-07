@@ -18,6 +18,7 @@ import { Seo } from '@/components/common/Seo';
 import { Breadcrumb } from '@/components/common/Breadcrumb';
 import { Container } from '@/components/layout/Container';
 import { Card } from '@/components/ui/Card';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { Button, LinkButton } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Price } from '@/components/common/Price';
@@ -59,7 +60,7 @@ export default function ProductDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const { data: user } = useCurrentUser();
-  const { data, isError, error, refetch } = useProduct(slug ?? '');
+  const { data, isPending, isError, error, refetch } = useProduct(slug ?? '');
   const { data: related } = useRelatedProducts(slug ?? '');
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -104,6 +105,22 @@ export default function ProductDetailPage() {
 
   if (!slug) {
     return <NotFoundPage />;
+  }
+
+  if (isPending && !data) {
+    return (
+      <Container className="py-8 pb-24 md:pb-8">
+        <div className="grid gap-8 lg:grid-cols-2">
+          <Skeleton className="aspect-square w-full rounded-xl" />
+          <div className="flex flex-col gap-4">
+            <Skeleton className="h-8 w-2/3 rounded" />
+            <Skeleton className="h-5 w-1/3 rounded" />
+            <Skeleton className="h-12 w-1/2 rounded" />
+            <Skeleton className="h-32 w-full rounded-xl" />
+          </div>
+        </div>
+      </Container>
+    );
   }
 
   if (isError) {

@@ -21,7 +21,7 @@ final class SpaShellController extends Controller
      */
     public function __invoke(Request $request): Response|RedirectResponse
     {
-        if (! config('seo.shell.enabled', false)) {
+        if ($request->is('api/*') || $request->expectsJson() || ! config('seo.shell.enabled', false)) {
             abort(404);
         }
 

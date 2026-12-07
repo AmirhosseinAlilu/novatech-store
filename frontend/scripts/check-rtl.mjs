@@ -16,8 +16,9 @@
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const SRC = new URL('../src', import.meta.url).pathname.replace(/^\/+/, '');
+const SRC = fileURLToPath(new URL('../src', import.meta.url));
 const VIOLATIONS = [
   /\bml-[0-9px-]/,
   /\bmr-[0-9px-]/,

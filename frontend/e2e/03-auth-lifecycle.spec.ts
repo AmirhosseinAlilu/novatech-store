@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { a11y } from './support/axe';
-import seedData from './fixtures/seed-data.json';
+import seedData from './fixtures/seed-data.json' with { type: 'json' };
 
 test.describe('@cf-01 CF-01 Authentication & Session Lifecycle', () => {
   test('login failure shows error, successful login redirects, and logout clears session', async ({ page }) => {
@@ -17,7 +17,9 @@ test.describe('@cf-01 CF-01 Authentication & Session Lifecycle', () => {
     await page.getByRole('button', { name: /Sign In|Continue/i }).click();
 
     // Verify error feedback appears
-    await expect(page.locator('[role="alert"], .text-danger-600, .text-red-500, p')).toContainText(/invalid|incorrect|error|credentials|match/i);
+    await expect(
+      page.getByRole('alert').filter({ hasText: /invalid|incorrect|error|credentials|match|failed/i }).first(),
+    ).toBeVisible();
 
     // 3. Login with valid credentials
     await passwordInput.fill(seedData.users.customer.password);

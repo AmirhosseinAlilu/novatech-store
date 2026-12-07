@@ -158,7 +158,7 @@ export const AdminReturnsPage: React.FC = () => {
         )}
 
         {!isLoading && !error && items.length > 0 && (
-          <div className="overflow-x-auto">
+          <div tabIndex={0} aria-label="Return requests table" className="overflow-x-auto">
             <table className="w-full text-xs text-start">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50/70 text-slate-500">

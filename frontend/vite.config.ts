@@ -1,7 +1,8 @@
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, type Plugin, type ProxyOptions } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import fs from 'node:fs';
+import type { ClientRequest, IncomingMessage } from 'node:http';
 import path from 'node:path';
 
 const MIME_BY_EXT: Record<string, string> = {
@@ -70,18 +71,20 @@ export default defineConfig(({ mode }) => {
   const isE2E = mode === 'e2e' || process.env.VITE_APP_ENV === 'e2e';
   const backendTarget = process.env.BACKEND_URL || (isE2E ? 'http://127.0.0.1:8001' : 'http://127.0.0.1:8000');
 
-  const ensureOriginHeader = (proxy: any) => {
-    proxy.on('proxyReq', (proxyReq: any, req: any) => {
+  const defaultOrigin = isE2E ? 'http://localhost:4173' : 'http://localhost:5173';
+
+  const ensureOriginHeader: NonNullable<ProxyOptions['configure']> = (proxy) => {
+    proxy.on('proxyReq', (proxyReq: ClientRequest, req: IncomingMessage) => {
       if (!proxyReq.getHeader('origin')) {
         const referer = req.headers?.referer;
         if (referer) {
           try {
             proxyReq.setHeader('origin', new URL(referer).origin);
           } catch {
-            proxyReq.setHeader('origin', 'http://localhost:5173');
+            proxyReq.setHeader('origin', defaultOrigin);
           }
         } else {
-          proxyReq.setHeader('origin', 'http://localhost:5173');
+          proxyReq.setHeader('origin', defaultOrigin);
         }
       }
     });
@@ -158,6 +161,9 @@ export default defineConfig(({ mode }) => {
       globals: true,
       environment: 'jsdom',
       pool: 'vmThreads',
+      env: {
+        VITE_API_BASE_URL: '/api/v1',
+      },
       setupFiles: ['./src/test/setup.ts'],
       include: ['src/**/*.{test,spec}.{ts,tsx}'],
       exclude: ['e2e/**', 'node_modules/**', 'dist/**', 'dist-e2e/**'],

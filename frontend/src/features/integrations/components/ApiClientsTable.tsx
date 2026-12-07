@@ -61,7 +61,7 @@ export const ApiClientsTable: React.FC<ApiClientsTableProps> = ({
         </Button>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white shadow-xs">
+      <div tabIndex={0} aria-label="API clients table" className="overflow-x-auto rounded-xl border border-neutral-200 bg-white shadow-xs">
         <table className="w-full text-start text-xs">
           <thead className="border-b border-neutral-200 bg-neutral-50 text-neutral-600">
             <tr>
@@ -76,7 +76,7 @@ export const ApiClientsTable: React.FC<ApiClientsTableProps> = ({
           <tbody className="divide-y divide-neutral-100">
             {clients.length === 0 ? (
               <tr>
-                <td colSpan={6} className="py-8 text-center text-neutral-400">
+                <td colSpan={6} className="py-8 text-center text-neutral-600">
                   {isLoading ? 'Loading API clients...' : 'No API clients registered yet.'}
                 </td>
               </tr>

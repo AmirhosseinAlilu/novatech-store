@@ -19,6 +19,7 @@ import {
   type ReturnItem,
 } from '@/features/returns/types';
 import { formatDate, formatPrice } from '@/lib/formatters';
+import { extractApiErrorMessage } from '@/lib/http';
 import { paths } from '@/routes/paths';
 
 export const ReturnDetailPage: React.FC = () => {
@@ -52,9 +53,9 @@ export const ReturnDetailPage: React.FC = () => {
       setShipmentError(null);
       queryClient.invalidateQueries({ queryKey: ['returns', 'detail', number] });
     },
-    onError: (err: any) => {
+    onError: (err: unknown) => {
       setShipmentError(
-        err.response?.data?.errors?.[0]?.message || 'Failed to save shipment details.'
+        extractApiErrorMessage(err, 'Failed to save shipment details.')
       );
     },
   });
@@ -66,9 +67,9 @@ export const ReturnDetailPage: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ['returns', 'detail', number] });
       queryClient.invalidateQueries({ queryKey: ['returns', 'list'] });
     },
-    onError: (err: any) => {
+    onError: (err: unknown) => {
       setCancelError(
-        err.response?.data?.errors?.[0]?.message || 'Failed to cancel return request.'
+        extractApiErrorMessage(err, 'Failed to cancel return request.')
       );
     },
   });

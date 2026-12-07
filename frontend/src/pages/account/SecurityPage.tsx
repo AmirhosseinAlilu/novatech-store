@@ -132,7 +132,7 @@ export default function SecurityPage() {
                     </span>
                   </>
                 ) : (
-                  <span className="text-xs text-amber-600 dark:text-amber-400">
+                  <span className="text-xs text-amber-800 dark:text-amber-300">
                     No phone number added
                   </span>
                 )}

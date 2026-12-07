@@ -38,6 +38,19 @@ jobs:
           extensions: mbstring, xml, ctype, iconv, intl, pdo, pdo_mysql, bcmath, gd
           coverage: none
 
+      - name: Setup Node.js (for Release Packaging Test)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Frontend Dependencies (for Release Packaging Test)
+        working-directory: frontend
+        run: |
+          npm ci
+          cp .env.example .env
+
       - name: Get Composer Cache Directory
         id: composer-cache
         working-directory: backend
@@ -56,6 +69,13 @@ jobs:
 
       - name: Prepare Environment
         working-directory: backend
+        env:
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: shop_testing
+          DB_USERNAME: root
+          DB_PASSWORD: ''
         run: |
           cp .env.example .env
           php artisan key:generate
@@ -97,7 +117,9 @@ jobs:
 
       - name: Install Dependencies
         working-directory: frontend
-        run: npm ci
+        run: |
+          npm ci
+          cp .env.example .env
 
       - name: TypeScript Typecheck
         working-directory: frontend
@@ -171,7 +193,9 @@ jobs:
 
       - name: Install Frontend Dependencies
         working-directory: frontend
-        run: npm ci
+        run: |
+          npm ci
+          cp .env.e2e.example .env.e2e
 
       - name: Install Playwright Chromium
         working-directory: frontend
@@ -180,6 +204,14 @@ jobs:
       - name: Build E2E Preview Bundle
         working-directory: frontend
         run: npm run build:e2e
+
+      - name: Prepare E2E Environment
+        working-directory: backend
+        run: |
+          cp .env.e2e.example .env.e2e
+          cp .env.example .env
+          php artisan key:generate --env=e2e --force
+          php artisan key:generate --force
 
       - name: Reset & Seed E2E Database
         working-directory: backend
@@ -197,6 +229,13 @@ jobs:
         working-directory: frontend
         env:
           CI: true
+          APP_ENV: e2e
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: shop_e2e
+          DB_USERNAME: root
+          DB_PASSWORD: ''
         run: npm run e2e
 
       - name: Upload Playwright Report on Failure

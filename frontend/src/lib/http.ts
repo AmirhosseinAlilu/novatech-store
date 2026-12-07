@@ -149,6 +149,38 @@ export function getErrorMessage(error: unknown): string {
   return 'An unexpected error occurred';
 }
 
+interface AxiosLikeErrorResponse {
+  response?: {
+    data?: {
+      errors?: Array<{ message?: string }>;
+      message?: string;
+    };
+  };
+}
+
+/**
+ * Extract the best user-facing error message from an ApiError, Axios-style error, or Error.
+ */
+export function extractApiErrorMessage(error: unknown, fallback: string): string {
+  if (error instanceof ApiError) {
+    return error.firstFieldError || error.apiMessage || fallback;
+  }
+  if (typeof error === 'object' && error !== null && 'response' in error) {
+    const data = (error as AxiosLikeErrorResponse).response?.data;
+    const firstMsg = data?.errors?.[0]?.message;
+    if (typeof firstMsg === 'string' && firstMsg.length > 0) {
+      return firstMsg;
+    }
+    if (typeof data?.message === 'string' && data.message.length > 0) {
+      return data.message;
+    }
+  }
+  if (error instanceof Error && error.message) {
+    return error.message;
+  }
+  return fallback;
+}
+
 /**
  * The 422 field errors, in the shape react-hook-form expects.
  */
@@ -184,9 +216,22 @@ http.interceptors.request.use(
 /* Response interceptor — every error becomes ApiError                 */
 /* ------------------------------------------------------------------ */
 
+interface EnvelopeErrorItem {
+  code?: string;
+  message?: string;
+  field?: string | null;
+}
+
 http.interceptors.response.use(
   (response: AxiosResponse) => response,
-  async (error: AxiosError<{ success?: false; message?: string; errors?: Record<string, string[]> }>) => {
+  async (
+    error: AxiosError<{
+      success?: false;
+      message?: string;
+      code?: string;
+      errors?: Record<string, string[]> | EnvelopeErrorItem[];
+    }>,
+  ) => {
     if (!error.response) {
       // Network-level failure — no response at all.
       return Promise.reject(
@@ -201,8 +246,35 @@ http.interceptors.response.use(
     }
 
     const { status, data, headers } = error.response;
-    const apiErrors = data?.errors ?? {};
-    const code = typeof data === 'object' && data !== null && 'code' in data ? (data as { code?: string }).code ?? null : null;
+    const rawErrors = data?.errors;
+    let apiErrors: Record<string, string[]> = {};
+    let firstArrayErrorMessage: string | null = null;
+    let firstArrayErrorCode: string | null = null;
+
+    if (Array.isArray(rawErrors)) {
+      for (const item of rawErrors) {
+        if (!item || typeof item !== 'object') continue;
+        if (!firstArrayErrorCode && typeof item.code === 'string' && item.code.length > 0) {
+          firstArrayErrorCode = item.code;
+        }
+        if (typeof item.message === 'string' && item.message.length > 0) {
+          if (!firstArrayErrorMessage) {
+            firstArrayErrorMessage = item.message;
+          }
+          const fieldKey =
+            typeof item.field === 'string' && item.field.length > 0 ? item.field : '_general';
+          apiErrors[fieldKey] ??= [];
+          apiErrors[fieldKey].push(item.message);
+        }
+      }
+    } else if (rawErrors && typeof rawErrors === 'object') {
+      apiErrors = rawErrors;
+    }
+
+    const code =
+      typeof data === 'object' && data !== null && 'code' in data && typeof data.code === 'string'
+        ? data.code
+        : firstArrayErrorCode;
 
     const rawRequestId = headers?.['x-request-id'] ?? (data && typeof data === 'object' && 'meta' in data ? (data as { meta?: { request_id?: string } }).meta?.request_id : null);
     const requestId = typeof rawRequestId === 'string' ? rawRequestId : null;
@@ -210,7 +282,10 @@ http.interceptors.response.use(
     const rawRetryAfter = headers?.['retry-after'];
     const retryAfter = rawRetryAfter ? parseInt(String(rawRetryAfter), 10) : null;
 
-    let message = data?.message ?? userMessage(status);
+    let message =
+      (typeof data?.message === 'string' && data.message.length > 0 ? data.message : null) ??
+      firstArrayErrorMessage ??
+      userMessage(status);
     if (status === 429 && retryAfter && (!data || !('message' in data) || !data.message)) {
       message = `Too many requests. Please try again in ${retryAfter} seconds.`;
     }

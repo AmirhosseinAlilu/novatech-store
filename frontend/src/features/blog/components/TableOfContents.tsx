@@ -1,5 +1,5 @@
 import React from 'react';
-import type { ContentBlock } from '../types';
+import { normalizeContentBlock, type ContentBlock } from '../types';
 
 interface TableOfContentsProps {
   blocks: ContentBlock[];
@@ -7,13 +7,13 @@ interface TableOfContentsProps {
 
 export const TableOfContents: React.FC<TableOfContentsProps> = ({ blocks }) => {
   const headings = blocks
-    .map((b: any) => {
-      const data = b.data && typeof b.data === 'object' ? b.data : b;
+    .map((rawBlock) => {
+      const normalized = normalizeContentBlock(rawBlock);
       return {
-        id: (data.id || b.id || '') as string,
-        text: (data.text || b.text || '') as string,
-        level: Number(data.level ?? b.level ?? 2) as 2 | 3,
-        type: b.type || data.type,
+        id: normalized.id || '',
+        text: normalized.text || '',
+        level: Number(normalized.level ?? 2) as 2 | 3,
+        type: normalized.type,
       };
     })
     .filter((h) => h.type === 'heading' && Boolean(h.id && h.text));

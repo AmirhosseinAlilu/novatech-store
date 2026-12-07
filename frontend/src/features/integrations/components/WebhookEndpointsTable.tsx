@@ -65,7 +65,7 @@ export const WebhookEndpointsTable: React.FC<WebhookEndpointsTableProps> = ({
         </Button>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white shadow-xs">
+      <div tabIndex={0} aria-label="Webhook endpoints table" className="overflow-x-auto rounded-xl border border-neutral-200 bg-white shadow-xs">
         <table className="w-full text-start text-xs">
           <thead className="border-b border-neutral-200 bg-neutral-50 text-neutral-600">
             <tr>
@@ -79,7 +79,7 @@ export const WebhookEndpointsTable: React.FC<WebhookEndpointsTableProps> = ({
           <tbody className="divide-y divide-neutral-100">
             {endpoints.length === 0 ? (
               <tr>
-                <td colSpan={5} className="py-8 text-center text-neutral-400">
+                <td colSpan={5} className="py-8 text-center text-neutral-600">
                   {isLoading ? 'Loading webhook endpoints...' : 'No webhook endpoints configured yet.'}
                 </td>
               </tr>

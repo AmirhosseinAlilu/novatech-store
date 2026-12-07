@@ -109,7 +109,7 @@ export default function ComparePage() {
               </Button>
             </div>
 
-            <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white">
+            <div tabIndex={0} aria-label="Product comparison matrix" className="overflow-x-auto rounded-lg border border-neutral-200 bg-white">
               <table className="w-full min-w-[40rem] border-collapse">
                 <caption>
                   <VisuallyHidden>Compare products</VisuallyHidden>

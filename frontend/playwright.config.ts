@@ -53,7 +53,7 @@ export default defineConfig({
       timeout: 120_000,
     },
     {
-      command: 'npm run preview -- --port 4173',
+      command: 'npx vite preview --mode e2e --outDir dist-e2e --port 4173',
       port: 4173,
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,

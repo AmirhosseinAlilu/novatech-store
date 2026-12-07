@@ -251,7 +251,7 @@ export default function AdminSearchPage() {
                       {statusData?.engine.active}
                     </Badge>
                   </div>
-                  <div className="text-xs text-slate-400">
+                  <div className="text-xs text-slate-600">
                     Configured: {statusData?.engine.configured}
                   </div>
                 </Card>
@@ -273,7 +273,7 @@ export default function AdminSearchPage() {
                       </Button>
                     )}
                   </div>
-                  <div className="text-xs text-slate-400">
+                  <div className="text-xs text-slate-600">
                     5 consecutive failures open the circuit for 30s.
                   </div>
                 </Card>
@@ -293,7 +293,7 @@ export default function AdminSearchPage() {
                       {statusData?.engine.meilisearch_enabled ? 'Disable' : 'Enable'}
                     </Button>
                   </div>
-                  <div className="text-xs text-slate-400">
+                  <div className="text-xs text-slate-600">
                     Instantly route queries to the database engine with zero downtime.
                   </div>
                 </Card>
@@ -367,7 +367,7 @@ export default function AdminSearchPage() {
                 <div className="px-6 py-4 border-b border-slate-200">
                   <h2 className="text-base font-semibold text-slate-900">Recent Search Runs</h2>
                 </div>
-                <div className="overflow-x-auto">
+                <div tabIndex={0} aria-label="Recent search runs table" className="overflow-x-auto">
                   <table className="w-full text-start text-sm">
                     <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
                       <tr>
@@ -422,14 +422,14 @@ export default function AdminSearchPage() {
                               {run.error ? (
                                 <span className="text-red-600">{run.error}</span>
                               ) : (
-                                <span className="text-slate-400">OK</span>
+                                <span className="text-slate-600">OK</span>
                               )}
                             </td>
                           </tr>
                         ))
                       ) : (
                         <tr>
-                          <td colSpan={6} className="text-center py-8 text-slate-400">
+                          <td colSpan={6} className="text-center py-8 text-slate-600">
                             No search runs recorded yet.
                           </td>
                         </tr>
@@ -501,7 +501,7 @@ export default function AdminSearchPage() {
 
           {/* Synonyms Table */}
           <Card className="overflow-hidden">
-            <div className="overflow-x-auto">
+            <div tabIndex={0} aria-label="Search synonyms table" className="overflow-x-auto">
               <table className="w-full text-start text-sm">
                 <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
                   <tr>
@@ -514,7 +514,7 @@ export default function AdminSearchPage() {
                 <tbody className="divide-y divide-slate-100">
                   {isSynonymsLoading ? (
                     <tr>
-                      <td colSpan={4} className="text-center py-8 text-slate-400">
+                      <td colSpan={4} className="text-center py-8 text-slate-600">
                         Loading...
                       </td>
                     </tr>

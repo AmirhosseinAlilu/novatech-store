@@ -8,13 +8,14 @@ it('verifies package release script enforces safety exclusions and checksums', f
 
     try {
         $root = realpath(base_path('..'));
+        $cdPrefix = PHP_OS_FAMILY === 'Windows' ? 'cd /d ' : 'cd ';
         $distReady = false;
         if (File::exists($root.'/frontend/dist/index.html')) {
-            exec('cd /d '.escapeshellarg($root).' && node scripts/check-dist.mjs 2>&1', $unused, $checkCode);
+            exec($cdPrefix.escapeshellarg($root).' && node scripts/check-dist.mjs 2>&1', $unused, $checkCode);
             $distReady = ($checkCode === 0);
         }
         $skipFlag = $distReady ? ' --skip-build' : '';
-        $cmd = 'cd /d '.escapeshellarg($root).' && node scripts/package-release.mjs --version 1.0.0-test --out '.escapeshellarg($tempDir).' --allow-dirty'.$skipFlag.' --copy-vendor';
+        $cmd = $cdPrefix.escapeshellarg($root).' && node scripts/package-release.mjs --version 1.0.0-test --out '.escapeshellarg($tempDir).' --allow-dirty'.$skipFlag.' --copy-vendor';
         $output = shell_exec($cmd.' 2>&1');
 
         $tarball = $tempDir.DIRECTORY_SEPARATOR.'shop-1.0.0-test.tar.gz';

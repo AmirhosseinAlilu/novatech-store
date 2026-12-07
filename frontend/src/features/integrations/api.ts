@@ -1,5 +1,5 @@
 import { http } from '@/lib/http';
-import type { ApiResponse } from '@/types/api';
+import type { ApiResponse, PaginationMeta } from '@/types/api';
 import type {
   ApiClientItem,
   CreateApiClientPayload,
@@ -7,8 +7,49 @@ import type {
   IntegrationSettings,
   WebhookDeliveryItem,
   WebhookEndpointItem,
+  WebhookPingResult,
   AgentDraftItem,
 } from './types';
+
+interface RawWebhookEndpoint {
+  id: number;
+  name?: string;
+  description?: string | null;
+  url?: string;
+  target_url?: string;
+  events?: string[];
+  subscribed_events?: string[];
+  include_contact?: boolean;
+  is_active?: boolean;
+  consecutive_failures?: number;
+  failure_count?: number;
+  disabled_at?: string | null;
+  disabled_reason?: string | null;
+  last_delivery_at?: string | null;
+  last_delivery_status?: string | null;
+  has_previous_secret?: boolean;
+  previous_secret_expires_at?: string | null;
+  created_at?: string;
+}
+
+interface RawWebhookDelivery extends WebhookDeliveryItem {
+  last_http_status?: number | null;
+  last_duration_ms?: number | null;
+  last_error?: string | null;
+}
+
+interface WebhookEndpointEnvelope {
+  endpoint?: RawWebhookEndpoint;
+  secret?: string;
+}
+
+interface WebhookDeliveriesPayload {
+  deliveries?: RawWebhookDelivery[];
+}
+
+interface WebhookDeliveryEnvelope {
+  delivery?: RawWebhookDelivery;
+}
 
 function unwrap<T>(res: { data: ApiResponse<T> }): T {
   if (res.data.success) {
@@ -18,8 +59,7 @@ function unwrap<T>(res: { data: ApiResponse<T> }): T {
   throw new Error(errorMsg);
 }
 
-function normalizeWebhookEndpoint(raw: any): WebhookEndpointItem {
-  if (!raw) return raw;
+function normalizeWebhookEndpoint(raw: RawWebhookEndpoint): WebhookEndpointItem {
   return {
     id: raw.id,
     name: raw.name ?? raw.description ?? '',
@@ -39,6 +79,15 @@ function normalizeWebhookEndpoint(raw: any): WebhookEndpointItem {
     has_previous_secret: Boolean(raw.has_previous_secret),
     previous_secret_expires_at: raw.previous_secret_expires_at ?? null,
     created_at: raw.created_at ?? '',
+  };
+}
+
+function normalizeWebhookDelivery(d: RawWebhookDelivery): WebhookDeliveryItem {
+  return {
+    ...d,
+    status_code: d.status_code ?? d.last_http_status,
+    duration_ms: d.duration_ms ?? d.last_duration_ms,
+    error_message: d.error_message ?? d.last_error,
   };
 }
 
@@ -85,7 +134,7 @@ export const integrationsApi = {
       .then((res) => {
         const data = unwrap(res);
         if (Array.isArray(data)) return data;
-        if (data && Array.isArray((data as any).clients)) return (data as any).clients;
+        if (data && 'clients' in data && Array.isArray(data.clients)) return data.clients;
         return [];
       }),
 
@@ -103,7 +152,7 @@ export const integrationsApi = {
       .put<ApiResponse<ApiClientItem | { client: ApiClientItem }>>(`/admin/integrations/api-clients/${id}`, payload)
       .then((res) => {
         const data = unwrap(res);
-        return { client: (data as any).client ?? data };
+        return { client: 'client' in data ? data.client : data };
       }),
 
   rotateApiClientSecret: (id: number, graceHours: number = 24) =>
@@ -126,10 +175,14 @@ export const integrationsApi = {
   // Webhook Endpoints
   listWebhookEndpoints: () =>
     http
-      .get<ApiResponse<any[] | { endpoints: any[] }>>('/admin/integrations/webhook-endpoints')
+      .get<ApiResponse<RawWebhookEndpoint[] | { endpoints: RawWebhookEndpoint[] }>>('/admin/integrations/webhook-endpoints')
       .then((res) => {
         const data = unwrap(res);
-        const rawList = Array.isArray(data) ? data : (data && Array.isArray((data as any).endpoints) ? (data as any).endpoints : []);
+        const rawList = Array.isArray(data)
+          ? data
+          : data && 'endpoints' in data && Array.isArray(data.endpoints)
+            ? data.endpoints
+            : [];
         return rawList.map(normalizeWebhookEndpoint);
       }),
 
@@ -156,16 +209,16 @@ export const integrationsApi = {
     };
 
     return http
-      .post<ApiResponse<any>>('/admin/integrations/webhook-endpoints', body)
+      .post<ApiResponse<RawWebhookEndpoint & WebhookEndpointEnvelope>>('/admin/integrations/webhook-endpoints', body)
       .then((res) => {
         const data = unwrap(res);
         const endpoint = normalizeWebhookEndpoint(data.endpoint ?? data);
-        return { endpoint, secret: data.secret };
+        return { endpoint, secret: data.secret ?? '' };
       });
   },
 
   updateWebhookEndpoint: (id: number, payload: Partial<CreateWebhookEndpointPayload> & { is_active?: boolean }) => {
-    const body: Record<string, any> = {};
+    const body: Record<string, string | string[] | boolean> = {};
     if (payload.name) body.name = payload.name;
     if (payload.description && !body.name) body.name = payload.description;
     if (payload.url) body.url = payload.url;
@@ -176,7 +229,7 @@ export const integrationsApi = {
     if (typeof payload.is_active === 'boolean') body.is_active = payload.is_active;
 
     return http
-      .put<ApiResponse<any>>(`/admin/integrations/webhook-endpoints/${id}`, body)
+      .put<ApiResponse<RawWebhookEndpoint & WebhookEndpointEnvelope>>(`/admin/integrations/webhook-endpoints/${id}`, body)
       .then((res) => {
         const data = unwrap(res);
         return { endpoint: normalizeWebhookEndpoint(data.endpoint ?? data) };
@@ -185,23 +238,23 @@ export const integrationsApi = {
 
   deleteWebhookEndpoint: (id: number) =>
     http
-      .delete<ApiResponse<any>>(`/admin/integrations/webhook-endpoints/${id}`)
+      .delete<ApiResponse<{ deleted?: boolean }>>(`/admin/integrations/webhook-endpoints/${id}`)
       .then(unwrap),
 
   rotateWebhookSecret: (id: number, graceHours: number = 24) =>
     http
-      .post<ApiResponse<any>>(`/admin/integrations/webhook-endpoints/${id}/rotate-secret`, {
+      .post<ApiResponse<RawWebhookEndpoint & WebhookEndpointEnvelope>>(`/admin/integrations/webhook-endpoints/${id}/rotate-secret`, {
         grace: graceHours > 0,
       })
       .then((res) => {
         const data = unwrap(res);
         const endpoint = normalizeWebhookEndpoint(data.endpoint ?? data);
-        return { endpoint, secret: data.secret };
+        return { endpoint, secret: data.secret ?? '' };
       }),
 
-  testWebhookEndpoint: (id: number) =>
+  testWebhookEndpoint: (id: number): Promise<WebhookPingResult> =>
     http
-      .post<ApiResponse<any>>(`/admin/integrations/webhook-endpoints/${id}/test`)
+      .post<ApiResponse<WebhookPingResult & { ping_result?: WebhookPingResult }>>(`/admin/integrations/webhook-endpoints/${id}/test`)
       .then((res) => {
         const data = unwrap(res);
         return data?.ping_result ?? data;
@@ -209,40 +262,32 @@ export const integrationsApi = {
 
   listWebhookDeliveries: (endpointId: number, page: number = 1) =>
     http
-      .get<ApiResponse<any>>(`/admin/integrations/webhook-endpoints/${endpointId}/deliveries?page=${page}`)
+      .get<ApiResponse<RawWebhookDelivery[] | WebhookDeliveriesPayload>>(`/admin/integrations/webhook-endpoints/${endpointId}/deliveries?page=${page}`)
       .then((res) => {
         const raw = res.data;
-        const rawDeliveries = Array.isArray(raw.data)
-          ? raw.data
-          : Array.isArray((raw.data as any)?.deliveries)
-            ? (raw.data as any).deliveries
+        const payload = raw.success ? raw.data : null;
+        const rawDeliveries = Array.isArray(payload)
+          ? payload
+          : payload && 'deliveries' in payload && Array.isArray(payload.deliveries)
+            ? payload.deliveries
             : [];
 
-        const deliveries: WebhookDeliveryItem[] = rawDeliveries.map((d: any) => ({
-          ...d,
-          status_code: d.status_code ?? d.last_http_status,
-          duration_ms: d.duration_ms ?? d.last_duration_ms,
-          error_message: d.error_message ?? d.last_error,
-        }));
+        const deliveries = rawDeliveries.map(normalizeWebhookDelivery);
+        const rawMeta = raw.success ? raw.meta : undefined;
+        const meta: PaginationMeta =
+          rawMeta && 'current_page' in rawMeta
+            ? (rawMeta as PaginationMeta)
+            : { total: deliveries.length, current_page: page, per_page: 20, last_page: 1 };
 
-        return {
-          deliveries,
-          meta: raw.meta ?? { total: deliveries.length, current_page: page, last_page: 1 },
-        };
+        return { deliveries, meta };
       }),
 
   resendWebhookDelivery: (deliveryId: number) =>
     http
-      .post<ApiResponse<any>>(`/admin/integrations/webhook-deliveries/${deliveryId}/resend`)
+      .post<ApiResponse<RawWebhookDelivery & WebhookDeliveryEnvelope>>(`/admin/integrations/webhook-deliveries/${deliveryId}/resend`)
       .then((res) => {
         const data = unwrap(res);
-        const item = data.delivery ?? data;
-        return {
-          ...item,
-          status_code: item.status_code ?? item.last_http_status,
-          duration_ms: item.duration_ms ?? item.last_duration_ms,
-          error_message: item.error_message ?? item.last_error,
-        } as WebhookDeliveryItem;
+        return normalizeWebhookDelivery(data.delivery ?? data);
       }),
 
   // Agent Drafts Queue

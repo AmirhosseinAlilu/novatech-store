@@ -35,6 +35,17 @@ describe('getFieldErrors', () => {
   });
 });
 
+describe('normalize backend array error envelopes via ApiError', () => {
+  it('supports mapped field error keys and falls back safely', () => {
+    const error = new ApiError(422, 'These credentials do not match our records.', {
+      email: ['These credentials do not match our records.'],
+    });
+    expect(getFieldErrors(error)).toEqual({
+      email: 'These credentials do not match our records.',
+    });
+  });
+});
+
 describe('getErrorMessage', () => {
   it('returns the api message', () => {
     expect(getErrorMessage(new ApiError(404, 'Not found'))).toBe('Not found');

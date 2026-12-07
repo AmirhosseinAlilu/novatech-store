@@ -106,6 +106,14 @@ export interface IntegrationSettings {
   'integrations.enabled'?: boolean;
 }
 
+export interface WebhookPingResult {
+  success: boolean;
+  http_status?: number;
+  duration_ms?: number;
+  response_body_snippet?: string;
+  error?: string;
+}
+
 export const SCOPE_LABELS: Record<string, { label: string; desc: string }> = {
   'catalog:read': { label: 'Read Catalog', desc: 'Search and inspect products, variants, and categories' },
   'orders:lookup': { label: 'Lookup Orders', desc: 'Check order status by matching order number with phone or email' },
