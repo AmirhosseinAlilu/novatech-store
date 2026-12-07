@@ -138,8 +138,8 @@ export default function AdminMessagingPage() {
             <span
               className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
                 overview.active_kill_switch
-                  ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400'
-                  : 'bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-400'
+                  ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
+                  : 'bg-red-50 text-red-800 dark:bg-red-950/40 dark:text-red-300'
               }`}
             >
               <span
@@ -155,8 +155,8 @@ export default function AdminMessagingPage() {
               size="sm"
               className={
                 overview.active_kill_switch
-                  ? 'text-red-600 hover:bg-red-50 dark:text-red-400'
-                  : 'text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400'
+                  ? 'text-red-700 hover:bg-red-50 dark:text-red-400'
+                  : 'text-emerald-800 hover:bg-emerald-50 dark:text-emerald-300'
               }
               onClick={() => handleToggleKillSwitch(!overview.active_kill_switch)}
             >

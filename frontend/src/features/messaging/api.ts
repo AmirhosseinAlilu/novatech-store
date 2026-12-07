@@ -9,6 +9,16 @@ import type {
   UnsubscribeStatus,
 } from './types';
 
+interface RawAdminOverviewPayload extends Partial<AdminOverviewKpi> {
+  enabled?: boolean;
+  driver?: string;
+  sent_today?: number;
+  daily_cap?: number;
+  sent_24h?: number;
+  failed_24h?: number;
+  active_suppressions?: number;
+}
+
 export const messagingApi = {
   // Account Preferences
   getPreferences: () =>
@@ -112,8 +122,29 @@ export const messagingApi = {
     }).then((res) => res.data.data),
 
   // Admin Messaging
-  getAdminOverview: () =>
-    http.get<{ data: AdminOverviewKpi }>('/admin/messaging/overview').then((res) => res.data.data),
+  getAdminOverview: (): Promise<AdminOverviewKpi> =>
+    http.get<{ data: RawAdminOverviewPayload }>('/admin/messaging/overview').then((res) => {
+      const raw = res.data.data;
+      const totalSentToday = raw.total_sent_today ?? raw.sent_today ?? 0;
+      const dailyBudgetCap = raw.daily_budget_cap ?? raw.daily_cap ?? 5000;
+      const sent24h = raw.sent_24h ?? 0;
+      const failed24h = raw.failed_24h ?? 0;
+      const total24h = sent24h + failed24h;
+
+      return {
+        total_sent_today: totalSentToday,
+        daily_budget_cap: dailyBudgetCap,
+        budget_usage_pct:
+          raw.budget_usage_pct ??
+          (dailyBudgetCap > 0 ? Math.round((totalSentToday / dailyBudgetCap) * 100) : 0),
+        failure_rate_pct:
+          raw.failure_rate_pct ??
+          (total24h > 0 ? Math.round((failed24h / total24h) * 100) : 0),
+        total_suppressions: raw.total_suppressions ?? raw.active_suppressions ?? 0,
+        active_kill_switch: raw.active_kill_switch ?? raw.enabled ?? true,
+        provider: raw.provider ?? raw.driver ?? 'null',
+      };
+    }),
 
   getAdminSettings: () =>
     http.get<{ data: Record<string, unknown> }>('/admin/messaging/settings').then((res) => res.data.data),
