@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { a11y } from './support/axe';
-import { loginViaApi } from './support/auth';
+import { loginViaApi, statefulPost } from './support/auth';
 
 test.describe('@cf-21 @cf-22 CF-21/22 Returns (RMA), Partial Refunds & Refund Receipts', () => {
   test('customer accesses returns list and navigates return workflow (@cf-21)', async ({ page }) => {
@@ -46,18 +46,14 @@ test.describe('@cf-21 @cf-22 CF-21/22 Returns (RMA), Partial Refunds & Refund Re
 
     // 5. Test manual refund reference validation logic via API
     // Attempting to complete a refund with a 16-digit card number must be rejected (422)
-    const cardAttemptRes = await page.request.post('/api/v1/admin/refunds/99999/complete-manual', {
-      data: {
-        external_reference: '6037991823456789', // 16 digit card
-      },
+    const cardAttemptRes = await statefulPost(page, '/api/v1/admin/refunds/99999/complete-manual', {
+      external_reference: '6037991823456789', // 16 digit card
     });
     expect([422, 404]).toContain(cardAttemptRes.status());
 
     // Attempting with IBAN format must also be rejected (422)
-    const ibanAttemptRes = await page.request.post('/api/v1/admin/refunds/99999/complete-manual', {
-      data: {
-        external_reference: 'IR120120000000001234567890',
-      },
+    const ibanAttemptRes = await statefulPost(page, '/api/v1/admin/refunds/99999/complete-manual', {
+      external_reference: 'IR120120000000001234567890',
     });
     expect([422, 404]).toContain(ibanAttemptRes.status());
   });
