@@ -123,6 +123,7 @@ export const AdminDraftsPage: React.FC = () => {
         <div className="flex items-center gap-2">
           <label className="text-xs font-semibold text-neutral-600">Type filter:</label>
           <select
+            aria-label="Filter by draft type"
             value={type}
             onChange={(e) => {
               setType(e.target.value);
@@ -140,7 +141,7 @@ export const AdminDraftsPage: React.FC = () => {
       </div>
 
       {/* Table */}
-      <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white shadow-xs">
+      <div tabIndex={0} aria-label="Drafts table" className="overflow-x-auto rounded-xl border border-neutral-200 bg-white shadow-xs">
         <table className="w-full text-start text-xs">
           <thead className="border-b border-neutral-200 bg-neutral-50 text-neutral-600">
             <tr>
@@ -155,7 +156,7 @@ export const AdminDraftsPage: React.FC = () => {
           <tbody className="divide-y divide-neutral-100">
             {isLoading ? (
               <tr>
-                <td colSpan={6} className="py-12 text-center text-neutral-400">
+                <td colSpan={6} className="py-12 text-center text-neutral-600">
                   <div className="flex items-center justify-center gap-2">
                     <Spinner className="size-5 text-brand-600" />
                     <span>Loading drafts...</span>
@@ -164,7 +165,7 @@ export const AdminDraftsPage: React.FC = () => {
               </tr>
             ) : drafts.length === 0 ? (
               <tr>
-                <td colSpan={6} className="py-10 text-center text-neutral-400">
+                <td colSpan={6} className="py-10 text-center text-neutral-600">
                   No drafts match this filter.
                 </td>
               </tr>

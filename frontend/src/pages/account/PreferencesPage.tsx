@@ -89,13 +89,14 @@ export default function PreferencesPage() {
 
               <div className="flex items-center">
                 {item.read_only ? (
-                  <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                  <span className="text-xs font-medium text-emerald-800 dark:text-emerald-300">
                     Always on
                   </span>
                 ) : (
                   <label className="relative inline-flex cursor-pointer items-center">
                     <input
                       type="checkbox"
+                      aria-label={item.title}
                       checked={item.granted}
                       onChange={() => handleToggle(item.channel, item.purpose)}
                       className="peer sr-only"

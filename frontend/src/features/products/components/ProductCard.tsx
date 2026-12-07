@@ -146,7 +146,7 @@ export const ProductCard = memo(function ProductCard({ product, eager = false }:
                 {product.name}
               </h3>
 
-              <div className="h-4 flex items-center text-[11px] sm:text-xs text-neutral-400 truncate">
+              <div className="h-4 flex items-center text-[11px] sm:text-xs text-neutral-600 truncate">
                 {product.brand?.name ?? ''}
               </div>
             </div>
@@ -158,7 +158,7 @@ export const ProductCard = memo(function ProductCard({ product, eager = false }:
                 {hasRating ? (
                   <Rating average={product.rating.average} count={product.rating.count} size="sm" />
                 ) : (
-                  <span className="text-[11px] text-neutral-300">No ratings yet</span>
+                  <span className="text-[11px] text-neutral-500">No ratings yet</span>
                 )}
               </div>
 
@@ -175,7 +175,7 @@ export const ProductCard = memo(function ProductCard({ product, eager = false }:
                   )}
 
                   {hasCompareAt ? (
-                    <span className="text-neutral-400 line-through leading-none">
+                    <span className="text-neutral-500 line-through leading-none">
                       {formatPrice(product.price.compare_at_min_cents)}
                     </span>
                   ) : null}

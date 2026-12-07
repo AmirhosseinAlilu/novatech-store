@@ -341,7 +341,7 @@ export default function AdminMessagingPage() {
             />
           </div>
 
-          <Card className="overflow-x-auto">
+          <Card tabIndex={0} aria-label="SMS messages table" className="overflow-x-auto">
             <table className="w-full text-start text-xs">
               <thead className="bg-muted/50 border-b border-border text-muted-foreground">
                 <tr>
@@ -428,7 +428,7 @@ export default function AdminMessagingPage() {
             </Button>
           </div>
 
-          <Card className="overflow-x-auto">
+          <Card tabIndex={0} aria-label="Suppressions table" className="overflow-x-auto">
             <table className="w-full text-start text-xs">
               <thead className="bg-muted/50 border-b border-border text-muted-foreground">
                 <tr>

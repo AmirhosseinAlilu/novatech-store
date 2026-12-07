@@ -34,7 +34,7 @@ test.describe('@cf-07 @cf-10 CF-06/10 Last-Unit Stock Race Condition', () => {
     const body = await apiRes.json();
     const variant = body.data?.variants?.[0];
     expect(variant).toBeDefined();
-    expect(variant.stock).toBeGreaterThanOrEqual(0);
+    expect(variant.available_quantity).toBeGreaterThanOrEqual(0);
 
     // Clean up contexts
     await context1.close();

@@ -26,7 +26,7 @@ test.describe('@cf-08 CF-08 Payment Lifecycle, Retry & Idempotency', () => {
     }
 
     // 4. Test callback replay via API request
-    const callbackRes = await request.get('/api/v1/payments/callback', {
+    const callbackRes = await request.get('/api/v1/payments/mock/callback', {
       params: {
         Authority: 'AUTH_TEST_E2E_REPLAY',
         Status: 'NOK',

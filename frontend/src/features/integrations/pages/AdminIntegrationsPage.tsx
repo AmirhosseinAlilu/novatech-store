@@ -229,7 +229,7 @@ export const AdminIntegrationsPage: React.FC = () => {
           <div className="text-2xl font-bold text-neutral-900 mt-1 font-mono">
             {formatNumber(activeClientsCount)}
           </div>
-          <span className="text-[11px] text-neutral-400 mt-0.5 block">
+          <span className="text-[11px] text-neutral-600 mt-0.5 block">
             out of {formatNumber(clients.length)} configured keys
           </span>
         </Card>
@@ -239,7 +239,7 @@ export const AdminIntegrationsPage: React.FC = () => {
           <div className="text-2xl font-bold text-neutral-900 mt-1 font-mono">
             {formatNumber(activeWebhooksCount)}
           </div>
-          <span className="text-[11px] text-neutral-400 mt-0.5 block">
+          <span className="text-[11px] text-neutral-600 mt-0.5 block">
             HMAC signed with resilient outbox queue
           </span>
         </Card>
@@ -249,7 +249,7 @@ export const AdminIntegrationsPage: React.FC = () => {
           <div className="text-sm font-bold text-emerald-700 mt-2">
             Scoped Auth + SSRF Guard
           </div>
-          <span className="text-[11px] text-neutral-400 mt-0.5 block">
+          <span className="text-[11px] text-neutral-600 mt-0.5 block">
             Anti-DNS-rebinding IP pinning enabled
           </span>
         </Card>

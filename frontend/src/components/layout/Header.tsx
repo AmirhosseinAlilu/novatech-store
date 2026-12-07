@@ -135,6 +135,7 @@ export function Header() {
                 )}
                 <Link
                   to={paths.account()}
+                  aria-label={`Account: ${user.name}`}
                   className="flex items-center gap-2 rounded-md px-2 sm:px-3 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-100"
                 >
                   <User className="size-4" aria-hidden="true" />

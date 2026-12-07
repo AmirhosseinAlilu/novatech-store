@@ -133,6 +133,7 @@ export const AdminRefundsPage: React.FC = () => {
 
         <div>
           <select
+            aria-label="Filter by refund status"
             value={status}
             onChange={(e) => {
               setStatus(e.target.value);
@@ -151,6 +152,7 @@ export const AdminRefundsPage: React.FC = () => {
 
         <div>
           <select
+            aria-label="Filter by refund type"
             value={type}
             onChange={(e) => {
               setType(e.target.value);
@@ -188,7 +190,7 @@ export const AdminRefundsPage: React.FC = () => {
         )}
 
         {!isLoading && !error && items.length > 0 && (
-          <div className="overflow-x-auto">
+          <div tabIndex={0} aria-label="Refund transactions table" className="overflow-x-auto">
             <table className="w-full text-xs text-start">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50/70 text-slate-500">
