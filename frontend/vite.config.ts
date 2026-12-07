@@ -71,6 +71,8 @@ export default defineConfig(({ mode }) => {
   const isE2E = mode === 'e2e' || process.env.VITE_APP_ENV === 'e2e';
   const backendTarget = process.env.BACKEND_URL || (isE2E ? 'http://127.0.0.1:8001' : 'http://127.0.0.1:8000');
 
+  const defaultOrigin = isE2E ? 'http://localhost:4173' : 'http://localhost:5173';
+
   const ensureOriginHeader: NonNullable<ProxyOptions['configure']> = (proxy) => {
     proxy.on('proxyReq', (proxyReq: ClientRequest, req: IncomingMessage) => {
       if (!proxyReq.getHeader('origin')) {
@@ -79,10 +81,10 @@ export default defineConfig(({ mode }) => {
           try {
             proxyReq.setHeader('origin', new URL(referer).origin);
           } catch {
-            proxyReq.setHeader('origin', 'http://localhost:5173');
+            proxyReq.setHeader('origin', defaultOrigin);
           }
         } else {
-          proxyReq.setHeader('origin', 'http://localhost:5173');
+          proxyReq.setHeader('origin', defaultOrigin);
         }
       }
     });

@@ -133,7 +133,7 @@ export function SearchBox() {
   const showRecent = open && query === '' && recentItems !== null && recentItems.length > 0;
 
   return (
-    <div className="relative flex-1 md:max-w-md">
+    <div className="relative flex-1 min-w-0 md:max-w-md">
       <div className="relative">
         <Search className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400" aria-hidden="true" />
         <input

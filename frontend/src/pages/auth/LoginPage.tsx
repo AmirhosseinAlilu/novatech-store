@@ -226,12 +226,14 @@ export default function LoginPage() {
       redirectAfterAuth(user);
     } catch (error) {
       const fieldErrors = getFieldErrors(error);
+      let hasMappedFieldError = false;
       for (const [field, message] of Object.entries(fieldErrors)) {
-        if (field === 'email' || field === 'password') {
+        if ((field === 'email' || field === 'password') && message) {
           setPasswordError(field, { message });
+          hasMappedFieldError = true;
         }
       }
-      if (Object.keys(fieldErrors).length === 0) {
+      if (!hasMappedFieldError) {
         toastStore.getState().error('Sign in failed. Please check your email and password.');
       }
     }
@@ -244,12 +246,14 @@ export default function LoginPage() {
       redirectAfterAuth(user);
     } catch (error) {
       const fieldErrors = getFieldErrors(error);
+      let hasMappedFieldError = false;
       for (const [field, message] of Object.entries(fieldErrors)) {
-        if (field === 'name' || field === 'email' || field === 'password' || field === 'passwordConfirmation') {
+        if ((field === 'name' || field === 'email' || field === 'password' || field === 'passwordConfirmation') && message) {
           setRegisterError(field, { message });
+          hasMappedFieldError = true;
         }
       }
-      if (Object.keys(fieldErrors).length === 0) {
+      if (!hasMappedFieldError) {
         toastStore.getState().error('Registration failed. Please review your details.');
       }
     }
@@ -462,7 +466,7 @@ export default function LoginPage() {
                     <button
                       type="button"
                       onClick={() => setOtpCode(debugOtpCode)}
-                      className="rounded bg-emerald-600 px-2.5 py-1 text-white font-medium hover:bg-emerald-700 text-xs transition-colors"
+                      className="rounded bg-emerald-800 px-2.5 py-1 text-white font-medium hover:bg-emerald-900 text-xs transition-colors"
                     >
                       Auto-fill Code
                     </button>

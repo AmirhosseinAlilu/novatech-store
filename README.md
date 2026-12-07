@@ -16,6 +16,12 @@ This repository is a **modular monolith** combining a Laravel 12 REST API (`back
 - **Complete Post-Purchase Operations:** Multi-step RMA return wizard, warehouse inspection grading, restock disposition, goodwill refunds, and automated payment reconciliation.
 - **Enterprise-Ready Security & Automation:** Sanctum SPA cookies, RBAC admin governance, HMAC-signed outbound webhooks (n8n), and human-in-the-loop AI response drafts.
 
+## Screenshots
+
+| Product Detail & Variant Pricing | Admin Operations Dashboard | Hybrid Search & Circuit Breaker Ops |
+| :---: | :---: | :---: |
+| ![Product Detail](docs/screenshots/product-detail.png) | ![Admin Dashboard](docs/screenshots/admin-dashboard.png) | ![Hybrid Search Management](docs/screenshots/admin-search.png) |
+
 ## Purpose
 
 Sell consumer electronics and accessories with:

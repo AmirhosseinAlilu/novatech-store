@@ -30,7 +30,7 @@ export function Header() {
   return (
     <header className="sticky top-0 z-sticky border-b border-neutral-200 bg-white">
       <Container>
-        <div className="flex h-16 items-center gap-4">
+        <div className="flex min-h-16 flex-wrap items-center gap-x-2 gap-y-2 py-2 md:h-16 md:flex-nowrap md:gap-4 md:py-0">
           <IconButton
             icon={Menu}
             label="Menu"
@@ -39,9 +39,9 @@ export function Header() {
             variant="ghost"
           />
 
-          <Link to={paths.home()} className="flex items-center gap-2.5 text-xl font-bold text-brand-700 shrink-0">
-            <BrandLogo className="size-8" />
-            <span>{env.VITE_APP_NAME}</span>
+          <Link to={paths.home()} className="flex items-center gap-2 text-base sm:text-xl font-bold text-brand-700 shrink-0 min-w-0">
+            <BrandLogo className="size-7 sm:size-8 shrink-0" />
+            <span className="truncate">{env.VITE_APP_NAME}</span>
           </Link>
 
           <CategoryMenu />
@@ -58,16 +58,16 @@ export function Header() {
             </ul>
           </nav>
 
-          <div className="flex-1 max-w-lg">
+          <div className="order-last w-full min-w-0 md:order-none md:flex-1 md:max-w-lg">
             <SearchBox />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="ms-auto flex items-center gap-1 sm:gap-2 shrink-0 md:order-last">
             {FEATURES.wishlist && (
               <Link
                 to={paths.wishlist()}
                 aria-label={`Wishlist${wishlistCount > 0 ? `, ${wishlistCount} saved` : ''}`}
-                className="relative"
+                className="relative hidden sm:inline-flex"
               >
                 <IconButton
                   icon={Heart}
@@ -128,14 +128,14 @@ export function Header() {
                 {(user.role === 'admin' || user.role === 'support') && (
                   <Link
                     to={paths.admin()}
-                    className="flex items-center gap-1.5 rounded-lg bg-amber-50 border border-amber-200/80 px-2.5 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-100 transition-colors"
+                    className="hidden sm:flex items-center gap-1.5 rounded-lg bg-amber-50 border border-amber-200/80 px-2.5 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-100 transition-colors"
                   >
                     <span>Admin Panel</span>
                   </Link>
                 )}
                 <Link
                   to={paths.account()}
-                  className="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-100"
+                  className="flex items-center gap-2 rounded-md px-2 sm:px-3 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-100"
                 >
                   <User className="size-4" aria-hidden="true" />
                   <span className="hidden sm:inline">{user.name}</span>
@@ -151,7 +151,7 @@ export function Header() {
             ) : (
               <Link
                 to={paths.login()}
-                className="rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-700"
+                className="whitespace-nowrap rounded-md bg-brand-600 px-2.5 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium text-white transition-colors hover:bg-brand-700"
               >
                 Sign In
               </Link>
